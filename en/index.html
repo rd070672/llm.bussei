@@ -1,18 +1,29 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src https://tools.bussei.jp; style-src 'unsafe-inline'; base-uri 'none'">
-<title>Ask Bussei.jp | Bussei LLM</title>
-<meta name="description" content="Ask about micromagnetics, skin depth, domain wall width and demagnetizing factors.">
-<link rel="canonical" href="https://llm.bussei.jp/en/">
-<link rel="alternate" hreflang="ja" href="https://llm.bussei.jp/">
-<link rel="alternate" hreflang="en" href="https://llm.bussei.jp/en/">
-<style>body{margin:0;background:#f7f9fe;font:14px system-ui}iframe{width:100%;height:100vh;height:100dvh;border:0;display:block}a{position:absolute;left:-100vw}a:focus{left:8px;top:8px;background:white;padding:12px}</style>
-</head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://tools.bussei.jp; base-uri 'none'; object-src 'none'">
+<link rel="canonical" href="https://llm.bussei.jp/en/"><link rel="alternate" hreflang="ja" href="https://llm.bussei.jp/"><link rel="alternate" hreflang="en" href="https://llm.bussei.jp/en/">
+<title>Bussei LLM | Materials calculation Q&A</title><meta name="description" content="Choose a topic to narrow both the questions and the chat.">
+<link rel="icon" href="/bussei.svg"><link rel="stylesheet" href="/site.css"><script type="module" src="/site.js"></script></head>
 <body>
-<a href="https://tools.bussei.jp/llm/en/">Open directly</a>
-<iframe title="Ask Bussei.jp" src="https://tools.bussei.jp/llm/en/"></iframe>
+<header><nav class="strip"><a href="https://bussei.jp/en/"><img src="/bussei.svg" alt="" width="23" height="23">Bussei.jp</a><a href="https://review.bussei.jp/en/">Review</a><a href="https://notes.bussei.jp/en/">Notes</a><a href="https://tools.bussei.jp/en/">Tools</a><a href="https://ai.bussei.jp/en/">Data & AI</a><a href="https://llm.bussei.jp/en/" aria-current="page">LLM</a><div><a id="locale" href="/" lang="ja">日本語</a><button id="theme" aria-label="Toggle color theme">◐</button></div></nav></header>
+<main>
+<div class="intro"><h1>Bussei LLM</h1><p>Materials calculation Q&A</p></div>
+<section id="faq"><div class="bar"><h2>Frequently asked questions</h2><a class="jump" href="#ask">Ask Bussei.jp ↓</a></div>
+<p id="intro">Choose a topic to narrow both the questions and the chat.</p>
+<div id="picker"><div class="tabs" role="tablist" aria-label="Topic"></div><button id="moreTools" aria-expanded="false" aria-controls="tools">All tools <span>⌄</span></button></div>
+<div id="tools" hidden></div>
+<div class="body">
+<section role="tabpanel" id="questions">
+<label class="search"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" aria-label="Search questions, answers and tools" placeholder="Search questions, answers and tools" maxlength="180" autocomplete="off"></label>
+<div class="meta"><b id="subject"></b><output aria-live="polite"></output></div>
+<div id="rows"><p>Loading questions…</p></div>
+<button id="more" hidden>Show more</button></section>
+<aside id="ask"><iframe title="Ask Bussei.jp" data-base="https://tools.bussei.jp/llm/en/?embed=1"></iframe>
+<div class="hint">Models are optional. Check values and assumptions against the linked sources.</div>
+<a href="https://tools.bussei.jp/en/tools/">Browse calculators ↗</a><a href="https://tools.bussei.jp/llm/licenses.txt">Licenses</a></aside>
+</div></section></main>
+<footer><nav><a href="https://bussei.jp/en/glossary">Glossary</a><a href="https://bussei.jp/en/about">About</a><a href="https://bussei.jp/en/privacy">Privacy</a><a href="https://bussei.jp/en/contact">Contact</a></nav><nav><a href="https://bussei.jp/en/"><img src="/bussei.svg" alt="" width="23" height="23">Bussei.jp</a><a href="https://review.bussei.jp/en/">Review</a><a href="https://notes.bussei.jp/en/">Notes</a><a href="https://tools.bussei.jp/en/">Tools</a><a href="https://ai.bussei.jp/en/">Data & AI</a><a href="https://llm.bussei.jp/en/" aria-current="page">LLM</a></nav><small>© 2026– Bussei.jp. All rights reserved.</small></footer>
+<div class="scroll"><button id="up" aria-label="Top">↑</button><button id="down" aria-label="Bottom">↓</button></div>
 </body></html>

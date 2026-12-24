@@ -1,0 +1,123 @@
+const $=s=>document.querySelector(s)
+const en=document.documentElement.lang==='en'
+const t=(ja,eng)=>en?eng:ja
+const frame=$('iframe'), input=$('input'), more=$('#moreTools'), panel=$('#tools'), tabs=$('.tabs')
+const node=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[?。!]/g,'').trim()
+function theme(dark){
+ document.documentElement.classList.toggle('dark',dark)
+ $('#theme').setAttribute('aria-pressed',String(dark))
+}
+try{theme((localStorage.getItem('theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark')}catch{}
+$('#theme').onclick=()=>{const dark=!document.documentElement.classList.contains('dark');theme(dark);try{localStorage.setItem('theme',dark?'dark':'light')}catch{}}
+$('#up').onclick=()=>scrollTo(0,0)
+$('#down').onclick=()=>scrollTo(0,document.documentElement.scrollHeight)
+function expand(open){
+ panel.hidden=!open
+ more.setAttribute('aria-expanded',String(open))
+}
+more.onclick=()=>expand(panel.hidden)
+panel.onkeydown=e=>{if(e.key==='Escape'){expand(false);more.focus()}}
+async function setup(){
+ const response=await fetch('./faq.json')
+ if(!response.ok)throw Error('faq')
+ const {labels,rows}=await response.json()
+ const keys=Object.keys(labels),primary=keys.slice(0,6)
+ const initial=new URLSearchParams(location.search).get('topic')
+ let topic=keys.includes(initial)?initial:'all',shown=0,matched=[]
+ const titles={micromagnetics:t('マイクロ磁気（LLG）','Micromagnetics (LLG)'),'domain-wall':t('磁壁幅・交換長','Domain wall'),demag:t('反磁場係数','Demagnetization'),'skin-depth':t('表皮深さ','Skin depth')}
+ for(const r of rows)for(const a of r.answers)a.terms=norm([r.q,...a.aliases,a.text,labels[a.tool],a.tool].join(' '))
+ function append(){
+  const part=matched.slice(shown,shown+25)
+  for(const {q,answers} of part){
+   const item=node('details',''),summary=node('summary','')
+   summary.append(node('span',q))
+   if(topic==='all'){
+     const ids=[...new Set(answers.map(a=>a.tool))]
+     summary.append(node('small',ids.length===1?labels[ids[0]]:ids.length+t('ツール',' tools')))
+   }
+   item.append(summary)
+   item.addEventListener('toggle',()=>{
+    if(!item.open||item.children.length>1)return
+    for(const a of answers){
+     const section=node('article','')
+     const title=node('b',labels[a.tool])
+     const link=node('a',t('出典を開く','Open source')+' ↗')
+     link.href=a.href;link.target='_blank';link.rel='noopener'
+     section.append(title,node('p',a.text))
+     if(topic==='all'&&a.tool!=='all'){
+      const btn=node('button',t('この対象で絞る','Filter by topic'))
+      btn.onclick=()=>select(a.tool,true,true)
+      section.append(btn)
+     }
+     if(a.href!=='https://llm.bussei.jp/'+(en?'en/':''))section.append(link)
+     item.append(section)
+    }
+   })
+   $('#rows').append(item)
+  }
+  shown+=part.length
+  $('#more').hidden=shown>=matched.length
+ }
+ function filter(){
+  const query=norm(input.value).split(/\s+/).filter(Boolean)
+  matched=[]
+  for(const r of rows){
+   const answers=r.answers.filter(a=>(topic==='all'||a.tool===topic)&&query.every(s=>a.terms.includes(s)))
+   if(answers.length)matched.push({q:r.q,answers})
+  }
+  $('#subject').textContent=labels[topic]
+  $('output').textContent=matched.length.toLocaleString()+t(' 件',' questions')
+  $('#rows').replaceChildren()
+  if(!matched.length)$('#rows').append(node('p',t('一致する質問がありません。キーワードを短くするか、対象を変更してください。','No matches. Try a shorter search or another topic.')))
+  shown=0;append()
+ }
+ function select(id,load=true,focus=false){
+  if(!keys.includes(id))return
+  topic=id
+  const link=new URL(location.href)
+  if(topic==='all')link.searchParams.delete('topic')
+  else link.searchParams.set('topic',id)
+  history.replaceState(null,'',link)
+  $('#locale').search=link.search
+  if(load){
+    const src=frame.dataset.base+(id==='all'?'':'&topic='+id)
+    if(frame.src!==src||focus)frame.src=src
+  }
+  tabs.replaceChildren()
+  for(const key of primary.includes(id)?primary:[...primary,id]){
+   const tab=node('button',titles[key]||labels[key])
+   tab.id='tab-'+key;tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(key===id));tab.setAttribute('aria-controls','questions')
+   tab.tabIndex=key===id?0:-1
+   tab.onclick=()=>{if(key!==topic)select(key,true,true)}
+   tabs.append(tab)
+  }
+  $('#questions').setAttribute('aria-labelledby','tab-'+topic)
+  for(const btn of panel.children)btn.setAttribute('aria-pressed',String(btn.dataset.id===id))
+  expand(false)
+  input.value='';filter()
+  if(focus){
+   if(location.hash==='#ask'){link.hash='faq';history.replaceState(null,'',link)}
+   $('#tab-'+topic).focus({preventScroll:true});$('#faq').scrollIntoView()
+  }
+ }
+ tabs.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+  e.preventDefault()
+  const ids=[...tabs.children].map(b=>b.id.slice(4))
+  const i=e.key==='Home'?0:e.key==='End'?ids.length-1:(ids.indexOf(topic)+(e.key==='ArrowLeft'?-1:1)+ids.length)%ids.length
+  select(ids[i],true,true)
+ }
+ for(const id of keys.slice(2)){
+  const btn=node('button',labels[id]);btn.dataset.id=id;btn.onclick=()=>select(id,true,true);panel.append(btn)
+ }
+ input.oninput=filter
+ $('#more').onclick=append
+ window.addEventListener('message',e=>{
+  if(e.origin!=='https://tools.bussei.jp'||e.source!==frame.contentWindow||e.data?.type!=='bussei-topic')return
+  select(e.data.topic||'all',false)
+ })
+ select(topic)
+ if(location.hash==='#ask')$('#ask').scrollIntoView()
+}
+setup().catch(()=>{frame.src=frame.dataset.base;$('#rows').textContent=t('質問集を読み込めませんでした。再読み込みしてください。','Question list unavailable. Please reload.')})
