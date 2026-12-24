@@ -21,7 +21,16 @@ panel.onkeydown=e=>{if(e.key==='Escape'){expand(false);more.focus()}}
 async function setup(){
  const response=await fetch('./faq.json')
  if(!response.ok)throw Error('faq')
- const {labels,rows}=await response.json()
+ const {labels,rows,datasets}=await response.json()
+ const dataset=$('#dataset select')
+ for(const [id,name] of Object.entries(datasets).sort((a,b)=>a[1].localeCompare(b[1],en?'en':'ja')))dataset.add(new Option(name,id))
+ dataset.onchange=()=>{
+  const u=new URL(location.href)
+  if(dataset.value)u.searchParams.set('dataset',dataset.value)
+  else u.searchParams.delete('dataset')
+  history.replaceState(null,'',u);$('#locale').search=u.search
+  input.value='';filter()
+ }
  const keys=Object.keys(labels),primary=keys.slice(0,6)
  const initial=new URLSearchParams(location.search).get('topic')
  let topic=keys.includes(initial)?initial:'all',shown=0,matched=[]
@@ -36,12 +45,13 @@ async function setup(){
      const ids=[...new Set(answers.map(a=>a.tool))]
      summary.append(node('small',ids.length===1?labels[ids[0]]:ids.length+t('ツール',' tools')))
    }
+   if(topic==='ai'&&answers[0].dataset)summary.append(node('small',datasets[answers[0].dataset]))
    item.append(summary)
    item.addEventListener('toggle',()=>{
     if(!item.open||item.children.length>1)return
     for(const a of answers){
      const section=node('article','')
-     const title=node('b',labels[a.tool])
+     const title=node('b',datasets[a.dataset]||labels[a.tool])
      const link=node('a',t('出典を開く','Open source')+' ↗')
      link.href=a.href;link.target='_blank';link.rel='noopener'
      section.append(title,node('p',a.text))
@@ -63,7 +73,7 @@ async function setup(){
   const query=norm(input.value).split(/\s+/).filter(Boolean)
   matched=[]
   for(const r of rows){
-   const answers=r.answers.filter(a=>(topic==='all'||a.tool===topic)&&query.every(s=>a.terms.includes(s)))
+   const answers=r.answers.filter(a=>(topic==='all'||a.tool===topic)&&(!dataset.value||a.dataset===dataset.value)&&query.every(s=>a.terms.includes(s)))
    if(answers.length)matched.push({q:r.q,answers})
   }
   $('#subject').textContent=labels[topic]
@@ -76,6 +86,9 @@ async function setup(){
   if(!keys.includes(id))return
   topic=id
   const link=new URL(location.href)
+  $('#dataset').hidden=id!=='ai'
+  if(id!=='ai'||!Object.hasOwn(datasets,link.searchParams.get('dataset')))link.searchParams.delete('dataset')
+  dataset.value=link.searchParams.get('dataset')||''
   if(topic==='all')link.searchParams.delete('topic')
   else link.searchParams.set('topic',id)
   history.replaceState(null,'',link)

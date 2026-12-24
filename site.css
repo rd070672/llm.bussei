@@ -38,6 +38,8 @@ h2{font-size:22px;letter-spacing:-.02em}
 #tools [aria-pressed=true]{background:var(--tint);color:var(--accent)}
 .body{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,38%);gap:clamp(20px,3vw,42px);margin-top:24px}
 .search{border:1px solid #99afce;border-radius:10px;padding:0 14px;gap:9px;color:var(--muted)}
+#dataset:not([hidden]){display:flex;gap:12px;align-items:center;font-weight:600;margin-bottom:12px;font-size:14px}
+#dataset select{min-width:0;flex:1;padding:10px;border-radius:8px;background:var(--bg);color:var(--fg);border:1px solid #99afce;font:inherit}
 input{width:100%;height:48px;min-width:0;outline:0;font-size:16px;color:var(--fg)}
 .meta{gap:8px;padding:20px 0 9px;border-bottom:1px solid var(--rule)}
 output{flex:none;font-variant-numeric:tabular-nums}
