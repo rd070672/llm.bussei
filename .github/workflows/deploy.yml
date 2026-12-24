@@ -1,0 +1,50 @@
+name: Publish Bussei LLM
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate topic data and collect only public resources
+        run: |
+          node --check site.js
+          node - <<'JS'
+          const assert = require('node:assert/strict')
+          for (const file of ['./faq.json','./en/faq.json']) {
+            const {labels,rows} = require(file)
+            assert.ok(labels.ai && labels.all && labels.micromagnetics)
+            assert.equal(new Set(rows.map(r=>r.q)).size,rows.length)
+            for (const {q,answers} of rows) {
+              assert.ok(q && answers.length)
+              for (const item of answers) assert.ok(labels[item.tool] && item.text && item.href.startsWith('https://'))
+            }
+          }
+          JS
+          mkdir -p public/en
+          cp index.html site.css site.js bussei.svg faq.json CNAME .nojekyll public/
+          cp en/index.html en/faq.json public/en/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5
