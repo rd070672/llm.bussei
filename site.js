@@ -6,11 +6,16 @@ const node=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=te
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[?。!]/g,'').trim()
 function theme(dark){
  document.documentElement.classList.toggle('dark',dark)
- $('#theme').setAttribute('aria-pressed',String(dark))
+ $('#theme').setAttribute('aria-checked',String(dark))
 }
 try{theme((localStorage.getItem('theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark')}catch{}
 $('#theme').onclick=()=>{const dark=!document.documentElement.classList.contains('dark');theme(dark);try{localStorage.setItem('theme',dark?'dark':'light')}catch{}}
 $('#up').onclick=()=>scrollTo(0,0)
+const menu=$('#menu')
+const closeMenu=()=>menu.setAttribute('aria-expanded','false')
+menu.onclick=()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'))
+document.addEventListener('click',e=>{if(!menu.contains(e.target))closeMenu()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus()}})
 $('#down').onclick=()=>scrollTo(0,document.documentElement.scrollHeight)
 function expand(open){
  panel.hidden=!open
@@ -32,10 +37,16 @@ async function setup(){
   input.value='';filter()
  }
  const keys=Object.keys(labels),primary=keys.slice(0,6)
+ const short={all:t('全体','All'),ai:'AI',micromagnetics:'LLG','domain-wall':t('磁壁幅','Wall'),demag:t('反磁場','Demag'),'skin-depth':t('表皮深さ','Skin')}
+ const compact=matchMedia('(max-width:767px)')
+ const toggleLabel=()=>{more.firstChild.textContent=compact.matches?t('一覧 ','Tools '):t('ツール一覧 ','All tools ')}
+ more.setAttribute('aria-label',t('ツール一覧','All tools'))
+ toggleLabel();compact.addEventListener('change',toggleLabel)
  const initial=new URLSearchParams(location.search).get('topic')
  let topic=keys.includes(initial)?initial:'all',shown=0,matched=[]
  const titles={micromagnetics:t('マイクロ磁気（LLG）','Micromagnetics (LLG)'),'domain-wall':t('磁壁幅・交換長','Domain wall'),demag:t('反磁場係数','Demagnetization'),'skin-depth':t('表皮深さ','Skin depth')}
  for(const r of rows)for(const a of r.answers)a.terms=norm([r.q,...a.aliases,a.text,labels[a.tool],a.tool].join(' '))
+ labels.ai='AI'
  function append(){
   const part=matched.slice(shown,shown+25)
   for(const {q,answers} of part){
@@ -99,25 +110,31 @@ async function setup(){
   }
   tabs.replaceChildren()
   for(const key of primary.includes(id)?primary:[...primary,id]){
-   const tab=node('button',titles[key]||labels[key])
+   const title=key==='ai'?'AI':titles[key]||labels[key]
+   const tab=node('button','','')
+   tab.append(node('span',title,'full'),node('span',short[key]||title,'short'))
+   tab.setAttribute('aria-label',labels[key]);tab.title=labels[key]
+   if(!primary.includes(key))tab.classList.add('extra')
    tab.id='tab-'+key;tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(key===id));tab.setAttribute('aria-controls','questions')
-   tab.tabIndex=key===id?0:-1
+   tab.tabIndex=key===id||(!primary.includes(id)&&key==='all')?0:-1
    tab.onclick=()=>{if(key!==topic)select(key,true,true)}
    tabs.append(tab)
   }
-  $('#questions').setAttribute('aria-labelledby','tab-'+topic)
+  more.classList.toggle('on',!primary.includes(id))
+  $('#questions').setAttribute('aria-labelledby','subject')
   for(const btn of panel.children)btn.setAttribute('aria-pressed',String(btn.dataset.id===id))
   expand(false)
   input.value='';filter()
   if(focus){
    if(location.hash==='#ask'){link.hash='faq';history.replaceState(null,'',link)}
-   $('#tab-'+topic).focus({preventScroll:true});$('#faq').scrollIntoView()
+   const selected=$('#tab-'+topic)
+   ;(selected.offsetWidth?selected:more).focus({preventScroll:true});$('#faq').scrollIntoView()
   }
  }
  tabs.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
   e.preventDefault()
-  const ids=[...tabs.children].map(b=>b.id.slice(4))
+  const ids=[...tabs.children].filter(b=>b.offsetWidth).map(b=>b.id.slice(4))
   const i=e.key==='Home'?0:e.key==='End'?ids.length-1:(ids.indexOf(topic)+(e.key==='ArrowLeft'?-1:1)+ids.length)%ids.length
   select(ids[i],true,true)
  }

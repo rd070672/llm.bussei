@@ -31,7 +31,7 @@ jobs:
           }
           JS
           mkdir -p public/en
-          cp index.html site.css site.js bussei.svg faq.json CNAME .nojekyll public/
+          cp index.html portal.css site.css site.js bussei.svg top27.png home-mobile.webp faq.json CNAME .nojekyll public/
           cp en/index.html en/faq.json public/en/
       - uses: actions/upload-pages-artifact@v5
         with:
