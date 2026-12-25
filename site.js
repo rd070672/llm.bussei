@@ -17,7 +17,7 @@ $('#theme').onclick=()=>{const dark=!document.documentElement.classList.contains
 $('#up').onclick=()=>scrollTo(0,0)
 const menu=$('#menu')
 const find=()=>{
- if(!input){location.assign($('#find').href);return}
+ if(!input){location.assign(link.href+'#query');return}
  $('#faq').scrollIntoView()
  input.focus({preventScroll:true})
 }
@@ -162,7 +162,7 @@ async function openChat(){
  const scope=chat.querySelector('#bussei-chat').shadowRoot.querySelector('#scope')
  function sync(){
   const search=scope.value?'?topic='+encodeURIComponent(scope.value):''
-  link.search=$('#find').search=$('#locale').search=search
+  link.search=$('#locale').search=search
   history.replaceState(null,'',home+search+location.hash)
  }
  scope.addEventListener('change',sync)

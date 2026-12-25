@@ -17,6 +17,7 @@ button,input,select{color:inherit;font:inherit;border:0;background:none;padding:
 .local-nav{position:absolute;top:var(--vp-layout-top-height);inset-inline:0;height:64px;color:white;display:flex;align-items:center;justify-content:end;padding-inline:calc((100% - var(--series-width))/2);background:linear-gradient(180deg,#000719f0,#00071980 65%,transparent);z-index:2;text-shadow:0 1px 5px #020919}
 #links{display:flex;font-size:14px;font-weight:500}
 .local-title{font-size:16px;font-weight:650;line-height:44px}
+.chat-page .local-title{margin-right:auto}
 #find{display:flex;text-shadow:none;gap:8px;align-items:center;border-radius:8px;margin-left:28px;margin-right:auto;background:#f6f6f7;color:#555561;font-size:13px;padding:0 12px;height:40px}
 #find svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none}
 #find kbd{font-family:inherit;font-size:12px;line-height:20px;border:1px solid #d8d8de;padding:1px 5px;border-radius:4px}
