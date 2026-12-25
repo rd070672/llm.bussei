@@ -45,7 +45,7 @@ jobs:
           cp en/faq/index.html public/en/faq/
           mkdir -p public/llm
           cp -R tools-release/src/public/llm/{assistant,licenses.txt} public/llm/
-          cp llm/assistant/{widget,en-widget}.js public/llm/assistant/
+          cp llm/assistant/{widget,en-widget,en-worker,qwen}.js public/llm/assistant/
           node - <<'JS'
           const fs = require('node:fs')
           const file = 'public/llm/assistant/manuals/ja-rietveld.json'
@@ -53,7 +53,7 @@ jobs:
           manual.title = require('./faq.json').labels.rietveld
           fs.writeFileSync(file, JSON.stringify(manual))
           JS
-          for file in widget en-widget worker en-worker; do
+          for file in widget en-widget worker en-worker qwen; do
             node --input-type=module --check < "public/llm/assistant/$file.js"
           done
           test -s public/llm/assistant/search.gz
