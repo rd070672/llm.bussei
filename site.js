@@ -21,7 +21,6 @@ const find=()=>{
  $('#faq').scrollIntoView()
  input.focus({preventScroll:true})
 }
-if(input)$('#find').onclick=e=>{e.preventDefault();find()}
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();find()}
 })
@@ -162,7 +161,7 @@ async function openChat(){
  const scope=chat.querySelector('#bussei-chat').shadowRoot.querySelector('#scope')
  function sync(){
   const search=scope.value?'?topic='+encodeURIComponent(scope.value):''
-  link.search=$('#locale').search=search
+  link.search=$('#hero-faq').search=$('#locale').search=search
   history.replaceState(null,'',home+search+location.hash)
  }
  scope.addEventListener('change',sync)

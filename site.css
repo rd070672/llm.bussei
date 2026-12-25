@@ -16,16 +16,10 @@ button,input,select{color:inherit;font:inherit;border:0;background:none;padding:
 .VPSocialLink{display:grid;place-items:center;width:36px;height:36px;color:var(--vp-c-text-2)}
 .local-nav{position:absolute;top:var(--vp-layout-top-height);inset-inline:0;height:64px;color:white;display:flex;align-items:center;justify-content:end;padding-inline:calc((100% - var(--series-width))/2);background:linear-gradient(180deg,#000719f0,#00071980 65%,transparent);z-index:2;text-shadow:0 1px 5px #020919}
 #links{display:flex;font-size:14px;font-weight:500}
-.local-title{font-size:16px;font-weight:650;line-height:44px}
-.chat-page .local-title{margin-right:auto}
-#find{display:flex;text-shadow:none;gap:8px;align-items:center;border-radius:8px;margin-left:28px;margin-right:auto;background:#f6f6f7;color:#555561;font-size:13px;padding:0 12px;height:40px}
-#find svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none}
-#find kbd{font-family:inherit;font-size:12px;line-height:20px;border:1px solid #d8d8de;padding:1px 5px;border-radius:4px}
+.local-title{font-size:16px;font-weight:650;line-height:44px;margin-right:auto}
 .ask-link{font-weight:600;font-size:14px;padding:10px 12px;white-space:nowrap}
 .ask-link:hover{text-decoration:underline}
 @media(max-width:960px){
- #find{margin-left:14px;padding:0 8px;gap:5px}
- #find kbd{display:none}
  .local-nav #links a{padding-inline:6px}
  .ask-link{padding-inline:6px}
 }
@@ -52,6 +46,17 @@ button,input,select{color:inherit;font:inherit;border:0;background:none;padding:
  max-width:13em;text-wrap:balance;font-size:24px;line-height:36px;letter-spacing:normal;padding-top:12px;
 }
 html[lang=en] .chat-page .VPHome .VPHero .tagline{max-width:16em}
+.hero-actions{display:flex;gap:12px;margin-top:32px}
+.hero-actions a{
+ display:grid;place-items:center;width:108px;min-height:40px;border-radius:24px;
+ color:#0a2035;background:#afceff;font-size:14px;font-weight:600;white-space:nowrap;
+}
+.hero-actions a:hover{background:#cfe2ff}
+.hero-actions a:focus-visible{outline:2px solid white;outline-offset:4px}
+@media(max-width:420px){
+ .hero-actions{gap:6px;margin-top:24px}
+ .hero-actions a{flex:1;font-size:clamp(12px,3.4vw,14px);min-height:44px}
+}
 @media(max-width:959px){
  .chat-page .VPHome .VPHero.VPHomeHero{
   --base-height:clamp(520px,72svh,740px);
@@ -151,7 +156,6 @@ article p{line-height:1.8}
 }
 @media(max-width:850px){
  .ask-link{margin-right:10px}
- #find{height:34px;font-size:12px}
  #menu{display:block;width:44px;height:44px;padding:12px;margin-right:-10px}
  #links{display:none}
  #menu[aria-expanded=true]+#links{display:grid;position:absolute;top:56px;right:var(--series-gutter);background:var(--bg);color:var(--ink);text-shadow:none;box-shadow:0 6px 24px #00112840;border-radius:10px;padding:8px}
