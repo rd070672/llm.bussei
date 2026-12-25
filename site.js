@@ -2,7 +2,10 @@ const $=s=>document.querySelector(s)
 const en=document.documentElement.lang==='en'
 const t=(ja,eng)=>en?eng:ja
 const chat=$('[data-llm-main]'), input=$('#query'), more=$('#moreTools'), panel=$('#tools'), tabs=$('.tabs')
-const chatModule=import(en?'/llm/assistant/en-widget.js':'/llm/assistant/widget.js').catch(()=>null)
+const home=en?'/en/':'/'
+const faqPath=home+'faq/'
+const link=$('.ask-link')
+if(chat&&location.hash==='#faq')location.replace(faqPath+location.search+'#faq')
 const node=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[?。!]/g,'').trim()
 function theme(dark){
@@ -14,10 +17,11 @@ $('#theme').onclick=()=>{const dark=!document.documentElement.classList.contains
 $('#up').onclick=()=>scrollTo(0,0)
 const menu=$('#menu')
 const find=()=>{
+ if(!input){location.assign($('#find').href);return}
  $('#faq').scrollIntoView()
  input.focus({preventScroll:true})
 }
-$('#find').onclick=find
+if(input)$('#find').onclick=e=>{e.preventDefault();find()}
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();find()}
 })
@@ -30,18 +34,10 @@ function expand(open){
  panel.hidden=!open
  more.setAttribute('aria-expanded',String(open))
 }
-more.onclick=()=>expand(panel.hidden)
-panel.onkeydown=e=>{if(e.key==='Escape'){expand(false);more.focus()}}
-let scope,changing=false
-function setScope(topic){
- if(!scope)return
- const id=topic==='all'?'':topic
- if(scope.value===id)return
- changing=true
- try{scope.value=id;scope.dispatchEvent(new Event('change'))}finally{changing=false}
-}
 async function setup(){
- const response=await fetch('./faq.json')
+ more.onclick=()=>expand(panel.hidden)
+ panel.onkeydown=e=>{if(e.key==='Escape'){expand(false);more.focus()}}
+ const response=await fetch(home+'faq.json')
  if(!response.ok)throw Error('faq')
  const {labels,rows,datasets}=await response.json()
  const dataset=$('#dataset select')
@@ -85,7 +81,7 @@ async function setup(){
      section.append(title,node('p',a.text))
      if(topic==='all'&&a.tool!=='all'){
       const btn=node('button',t('この対象で絞る','Filter by topic'))
-      btn.onclick=()=>select(a.tool,true,true)
+      btn.onclick=()=>select(a.tool,true)
       section.append(btn)
      }
      if(a.href!=='https://llm.bussei.jp/'+(en?'en/':''))section.append(link)
@@ -110,7 +106,7 @@ async function setup(){
   if(!matched.length)$('#rows').append(node('p',t('一致する質問がありません。キーワードを短くするか、対象を変更してください。','No matches. Try a shorter search or another topic.')))
   shown=0;append()
  }
- function select(id,load=true,focus=false){
+ function select(id,focus=false){
   if(!keys.includes(id))return
   topic=id
   const link=new URL(location.href)
@@ -121,7 +117,7 @@ async function setup(){
   else link.searchParams.set('topic',id)
   history.replaceState(null,'',link)
   $('#locale').search=link.search
-  if(load)setScope(id)
+  $('.ask-link').search=topic==='all'?'':'?topic='+encodeURIComponent(id)
   tabs.replaceChildren()
   for(const key of primary.includes(id)?primary:[...primary,id]){
    const title=key==='ai'?'AI':titles[key]||labels[key]
@@ -130,19 +126,19 @@ async function setup(){
    tab.setAttribute('aria-label',labels[key]);tab.title=labels[key]
    if(!primary.includes(key))tab.classList.add('extra')
    tab.id='tab-'+key;tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(key===id));tab.setAttribute('aria-controls','questions')
-   tab.tabIndex=key===id||(!primary.includes(id)&&key==='all')?0:-1
-   tab.onclick=()=>{if(key!==topic)select(key,true,true)}
+   tab.tabIndex=key===id?0:-1
+   tab.onclick=()=>{if(key!==topic)select(key,true)}
    tabs.append(tab)
   }
   more.classList.toggle('on',!primary.includes(id))
-  $('#questions').setAttribute('aria-labelledby','subject')
+  $('#questions').setAttribute('aria-labelledby','tab-'+id)
   for(const btn of panel.children)btn.setAttribute('aria-pressed',String(btn.dataset.id===id))
   expand(false)
   input.value='';filter()
   if(focus){
-   if(location.hash==='#ask'){link.hash='faq';history.replaceState(null,'',link)}
    const selected=$('#tab-'+topic)
-   ;(selected.offsetWidth?selected:more).focus({preventScroll:true});$('#faq').scrollIntoView()
+   selected.focus({preventScroll:true});selected.scrollIntoView({block:'nearest',inline:'nearest'})
+   $('#faq').scrollIntoView()
   }
  }
  tabs.onkeydown=e=>{
@@ -150,27 +146,34 @@ async function setup(){
   e.preventDefault()
   const ids=[...tabs.children].filter(b=>b.offsetWidth).map(b=>b.id.slice(4))
   const i=e.key==='Home'?0:e.key==='End'?ids.length-1:(ids.indexOf(topic)+(e.key==='ArrowLeft'?-1:1)+ids.length)%ids.length
-  select(ids[i],true,true)
+  select(ids[i],true)
  }
  for(const id of keys.slice(2)){
-  const btn=node('button',labels[id]);btn.dataset.id=id;btn.onclick=()=>select(id,true,true);panel.append(btn)
+  const btn=node('button',labels[id]);btn.dataset.id=id;btn.onclick=()=>select(id,true);panel.append(btn)
  }
  input.oninput=filter
  $('#more').onclick=append
  select(topic)
- await openChat(id=>{if(id!==topic)select(id,false)},()=>topic)
+ if(location.hash==='#query')find()
+}
+async function openChat(){
+ const module=await import(en?'/llm/assistant/en-widget.js':'/llm/assistant/widget.js')
+ module.mount()
+ const scope=chat.querySelector('#bussei-chat').shadowRoot.querySelector('#scope')
+ function sync(){
+  const search=scope.value?'?topic='+encodeURIComponent(scope.value):''
+  link.search=$('#find').search=$('#locale').search=search
+  history.replaceState(null,'',home+search+location.hash)
+ }
+ scope.addEventListener('change',sync)
+ sync()
  if(location.hash==='#ask')$('#ask').scrollIntoView()
 }
-async function openChat(change=()=>{},topic=()=>null){
- try{
-  const module=await chatModule
-  module.mount()
-  scope=chat.querySelector('#bussei-chat').shadowRoot.querySelector('#scope')
-  scope.addEventListener('change',()=>{if(!changing)change(scope.value||'all')})
-  if(topic())setScope(topic())
- }catch(error){
-  console.error(error)
-  chat.textContent=t('質問欄を開けません。再読み込みしてください。','Chat unavailable. Please reload.')
- }
-}
-setup().catch(()=>{openChat();$('#rows').textContent=t('質問集を読み込めませんでした。再読み込みしてください。','Question list unavailable. Please reload.')})
+if(input)setup().catch(error=>{
+ console.error(error)
+ $('#rows').textContent=t('質問集を読み込めませんでした。再読み込みしてください。','Question list unavailable. Please reload.')
+})
+else if(location.hash!=='#faq')openChat().catch(error=>{
+ console.error(error)
+ chat.textContent=t('質問欄を開けません。再読み込みしてください。','Chat unavailable. Please reload.')
+})

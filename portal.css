@@ -339,7 +339,7 @@ html { scroll-padding-top:calc(var(--vp-nav-height) + var(--vp-layout-top-height
 
 @media(max-width:767px){
   .series-entrance .VPHome .VPHero.VPHomeHero {
-    --cover:url("/home-mobile.webp");
+    --cover:url("/llm-small.webp");
     background-position:center,center,67% center;
   }
 }
