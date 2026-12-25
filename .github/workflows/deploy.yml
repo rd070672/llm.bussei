@@ -45,7 +45,9 @@ jobs:
           cp en/faq/index.html public/en/faq/
           mkdir -p public/llm
           cp -R tools-release/src/public/llm/{assistant,licenses.txt} public/llm/
-          cp llm/assistant/{widget,en-widget,en-worker,qwen}.js public/llm/assistant/
+          printf '\n\n' >> public/llm/licenses.txt
+          cat llm/llama-license.txt >> public/llm/licenses.txt
+          cp llm/assistant/{widget,en-widget,en-worker,qwen}.js llm/assistant/wllama-4.1.0.wasm public/llm/assistant/
           node - <<'JS'
           const fs = require('node:fs')
           const file = 'public/llm/assistant/manuals/ja-rietveld.json'
