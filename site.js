@@ -1,7 +1,8 @@
 const $=s=>document.querySelector(s)
 const en=document.documentElement.lang==='en'
 const t=(ja,eng)=>en?eng:ja
-const frame=$('iframe'), input=$('input'), more=$('#moreTools'), panel=$('#tools'), tabs=$('.tabs')
+const chat=$('[data-llm-main]'), input=$('#query'), more=$('#moreTools'), panel=$('#tools'), tabs=$('.tabs')
+const chatModule=import(en?'/llm/assistant/en-widget.js':'/llm/assistant/widget.js').catch(()=>null)
 const node=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[?。!]/g,'').trim()
 function theme(dark){
@@ -12,6 +13,14 @@ try{theme((localStorage.getItem('theme')|| (matchMedia('(prefers-color-scheme: d
 $('#theme').onclick=()=>{const dark=!document.documentElement.classList.contains('dark');theme(dark);try{localStorage.setItem('theme',dark?'dark':'light')}catch{}}
 $('#up').onclick=()=>scrollTo(0,0)
 const menu=$('#menu')
+const find=()=>{
+ $('#faq').scrollIntoView()
+ input.focus({preventScroll:true})
+}
+$('#find').onclick=find
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();find()}
+})
 const closeMenu=()=>menu.setAttribute('aria-expanded','false')
 menu.onclick=()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'))
 document.addEventListener('click',e=>{if(!menu.contains(e.target))closeMenu()})
@@ -23,6 +32,14 @@ function expand(open){
 }
 more.onclick=()=>expand(panel.hidden)
 panel.onkeydown=e=>{if(e.key==='Escape'){expand(false);more.focus()}}
+let scope,changing=false
+function setScope(topic){
+ if(!scope)return
+ const id=topic==='all'?'':topic
+ if(scope.value===id)return
+ changing=true
+ try{scope.value=id;scope.dispatchEvent(new Event('change'))}finally{changing=false}
+}
 async function setup(){
  const response=await fetch('./faq.json')
  if(!response.ok)throw Error('faq')
@@ -104,10 +121,7 @@ async function setup(){
   else link.searchParams.set('topic',id)
   history.replaceState(null,'',link)
   $('#locale').search=link.search
-  if(load){
-    const src=frame.dataset.base+(id==='all'?'':'&topic='+id)
-    if(frame.src!==src||focus)frame.src=src
-  }
+  if(load)setScope(id)
   tabs.replaceChildren()
   for(const key of primary.includes(id)?primary:[...primary,id]){
    const title=key==='ai'?'AI':titles[key]||labels[key]
@@ -143,11 +157,20 @@ async function setup(){
  }
  input.oninput=filter
  $('#more').onclick=append
- window.addEventListener('message',e=>{
-  if(e.origin!=='https://tools.bussei.jp'||e.source!==frame.contentWindow||e.data?.type!=='bussei-topic')return
-  select(e.data.topic||'all',false)
- })
  select(topic)
+ await openChat(id=>{if(id!==topic)select(id,false)},()=>topic)
  if(location.hash==='#ask')$('#ask').scrollIntoView()
 }
-setup().catch(()=>{frame.src=frame.dataset.base;$('#rows').textContent=t('質問集を読み込めませんでした。再読み込みしてください。','Question list unavailable. Please reload.')})
+async function openChat(change=()=>{},topic=()=>null){
+ try{
+  const module=await chatModule
+  module.mount()
+  scope=chat.querySelector('#bussei-chat').shadowRoot.querySelector('#scope')
+  scope.addEventListener('change',()=>{if(!changing)change(scope.value||'all')})
+  if(topic())setScope(topic())
+ }catch(error){
+  console.error(error)
+  chat.textContent=t('質問欄を開けません。再読み込みしてください。','Chat unavailable. Please reload.')
+ }
+}
+setup().catch(()=>{openChat();$('#rows').textContent=t('質問集を読み込めませんでした。再読み込みしてください。','Question list unavailable. Please reload.')})

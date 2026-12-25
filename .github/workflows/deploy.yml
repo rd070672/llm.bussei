@@ -15,6 +15,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Get the tested public chat assets for same-origin workers
+        uses: actions/checkout@v7
+        with:
+          repository: rd070672/tools.bussei
+          ref: f7ad1bba38518e15e7cf9c166a1577479f0b30ea
+          path: tools-release
+          sparse-checkout: src/public/llm
+          persist-credentials: false
       - name: Validate topic data and collect only public resources
         run: |
           node --check site.js
@@ -33,6 +41,14 @@ jobs:
           mkdir -p public/en
           cp index.html portal.css site.css site.js bussei.svg top27.png home-mobile.webp faq.json CNAME .nojekyll public/
           cp en/index.html en/faq.json public/en/
+          mkdir -p public/llm
+          cp -R tools-release/src/public/llm/{assistant,licenses.txt} public/llm/
+          for file in widget en-widget worker en-worker; do
+            node --input-type=module --check < "public/llm/assistant/$file.js"
+          done
+          test -s public/llm/assistant/search.gz
+          test -s public/llm/assistant/manuals/ja-rietveld.json
+          test -s public/llm/assistant/manuals/en-rietveld.json
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public
