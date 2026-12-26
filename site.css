@@ -1,10 +1,11 @@
 *{box-sizing:border-box}
 :root{
- --accent:#5144c5;--cover:url("/llm-attention.webp");--vp-nav-height:0px;--vp-c-text-1:#3c3c43;--vp-c-text-2:#67676c;--vp-c-divider:#e2e2e3;
+ --accent:#AC7608;--vp-button-brand-hover-bg:color-mix(in srgb,var(--accent) 72%,#101923);
+ --vp-nav-height:0px;--vp-c-text-1:#3c3c43;--vp-c-text-2:#67676c;--vp-c-divider:#e2e2e3;
  --vp-input-border-color:#c2c2c4;--vp-input-switch-bg-color:#ededee;--vp-c-neutral-inverse:white;
- --vp-shadow-1:0 1px 2px #0002;--soft:#f6f6f7;--tint:#eaf1ff;color-scheme:light;scroll-padding-top:54px
+ --vp-shadow-1:0 1px 2px #0002;--soft:#f6f6f7;--tint:var(--vp-c-brand-soft);color-scheme:light;scroll-padding-top:54px
 }
-:root.dark{--vp-c-text-1:#dfdfe8;--vp-c-text-2:#b6bdce;--vp-c-divider:#354256;--vp-input-border-color:#52525b;--vp-input-switch-bg-color:#303039;--vp-c-neutral-inverse:#191a20;--soft:#202937;--tint:#243956;color-scheme:dark}
+:root.dark{--vp-button-brand-hover-bg:var(--vp-c-brand-2);--vp-c-text-1:#dfdfe8;--vp-c-text-2:#b6bdce;--vp-c-divider:#354256;--vp-input-border-color:#52525b;--vp-input-switch-bg-color:#303039;--vp-c-neutral-inverse:#191a20;--soft:#202937;color-scheme:dark}
 body{padding-top:var(--vp-layout-top-height);--bg:var(--paper);--fg:var(--ink);--rule:var(--vp-c-divider);margin:0;color:var(--ink);font:16px/1.5 var(--vp-font-family-base)}
 h1,h2,p{margin:0}
 a{color:inherit;text-decoration:none}
@@ -24,9 +25,10 @@ button,input,select{color:inherit;font:inherit;border:0;background:none;padding:
  .ask-link{padding-inline:6px}
 }
 #links a{padding:0 12px;line-height:64px}
-#links a:hover{color:#cfe4ff}
+#links a:hover,.ask-link:hover{color:color-mix(in srgb,var(--accent) 42%,white)}
 #menu{display:none}
 .heading .text{display:block}
+.series-entrance .VPHome .VPHero.VPHomeHero{--cover:url("/llm-attention.webp?v=4")}
 .VPHero .bussei-frame{width:100%;max-width:1152px}
 
 /* Tools / Data & AI の表紙と同じ高さ・余白。上部の共通ナビも背景に含める。 */
@@ -37,7 +39,8 @@ button,input,select{color:inherit;font:inherit;border:0;background:none;padding:
  --buttons-end:calc(348px + var(--top-gap));
  min-height:calc(var(--buttons-end) + (var(--base-height) - var(--buttons-end)) * .7);
  padding-block:calc(var(--vp-nav-height) + var(--vp-layout-top-height) + var(--top-gap)) clamp(32px,4vw,52px);
- background-position:center,center,32% center;
+ /* Keep the focus (74% of the artwork) within 86% of the viewport. */
+ background-position:center,center,min(0px,74% + 12vw) center;
 }
 .chat-page .VPHome .VPHero.VPHomeHero .heading .text{
  width:fit-content;margin-top:1lh;font-size:56px;line-height:64px;
@@ -49,9 +52,11 @@ html[lang=en] .chat-page .VPHome .VPHero .tagline{max-width:16em}
 .hero-actions{display:flex;gap:12px;margin-top:32px}
 .hero-actions a{
  display:grid;place-items:center;width:108px;min-height:40px;border-radius:24px;
- color:#0a2035;background:#afceff;font-size:14px;font-weight:600;white-space:nowrap;
+ color:white;background:#0c1b32ca;border:1px solid #ffffff91;font-size:14px;font-weight:600;white-space:nowrap;
 }
-.hero-actions a:hover{background:#cfe2ff}
+.hero-actions a:hover{background:#203452}
+.hero-actions a:first-child{background:var(--vp-button-brand-bg);color:var(--vp-button-brand-text);border-color:transparent}
+.hero-actions a:first-child:hover{background:var(--vp-button-brand-hover-bg)}
 .hero-actions a:focus-visible{outline:2px solid white;outline-offset:4px}
 @media(max-width:420px){
  .hero-actions{gap:6px;margin-top:24px}
@@ -68,7 +73,6 @@ html[lang=en] .chat-page .VPHome .VPHero .tagline{max-width:16em}
 @media(max-width:767px){
  .chat-page .VPHome .VPHero.VPHomeHero{
   --buttons-end:316px;
-  background-position:center,center,55% center;
   background-image:linear-gradient(180deg,#030b20b8,transparent 35%),linear-gradient(90deg,#061127d9,#06112796 60%,transparent 98%),var(--cover);
  }
 }
@@ -84,8 +88,7 @@ html[lang=en] .chat-page .VPHome .VPHero .tagline{max-width:16em}
  display:grid;align-items:center;padding-block:62px 10px;height:204px;
 }
 .series-entrance.faq-page .VPHome .VPHero.VPHomeHero .heading .text{font-size:clamp(30px,4vw,48px)}
-.series-entrance.chat-page{--paper:#f6f8fc}
-.dark .series-entrance.chat-page{--paper:#111922}
+.series-entrance{--paper:white}
 #ask,#faq{max-width:960px;margin-top:clamp(18px,2.2vw,32px)}
 #ask{text-align:center;color:var(--vp-c-brand-1)}
 /* 旧パネルから見出し・対象選択・入力欄を除いた会話部分だけを約3倍にする。 */
@@ -111,7 +114,7 @@ html[lang=en] .chat-page .VPHome .VPHero .tagline{max-width:16em}
 .tabs{min-width:0;gap:0 8px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin}
 .tabs button,#moreTools{font-weight:600;color:var(--muted);border-bottom:3px solid transparent;padding:11px 12px;font-size:15px}
 .tabs button:hover,#moreTools:hover,#tools button:hover,article button:hover{background:var(--soft);color:var(--accent)}
-.tabs [aria-selected=true]{color:var(--accent);border-color:var(--accent);background:var(--soft);border-radius:7px 7px 0 0}
+.tabs [aria-selected=true]{color:var(--accent);border-color:var(--accent);background:var(--tint);border-radius:7px 7px 0 0}
 #moreTools{white-space:nowrap;color:var(--accent)}
 #moreTools span{display:inline-block}
 #moreTools[aria-expanded=true] span{transform:rotate(180deg)}
@@ -120,7 +123,7 @@ html[lang=en] .chat-page .VPHome .VPHero .tagline{max-width:16em}
 #tools [aria-pressed=true]{background:var(--tint);color:var(--accent)}
 
 #dataset:not([hidden]){display:flex;gap:12px;align-items:center;font-weight:600;margin-bottom:12px;font-size:14px}
-#dataset select{min-width:0;flex:1;padding:10px;border-radius:8px;background:var(--bg);color:var(--fg);border:1px solid #99afce;font:inherit}
+#dataset select{min-width:0;flex:1;padding:10px;border-radius:8px;background:var(--bg);color:var(--fg);border:1px solid var(--vp-input-border-color);font:inherit}
 .meta{gap:8px;padding:0 0 12px;border-bottom:1px solid var(--rule)}
 output{flex:none;font-variant-numeric:tabular-nums}
 details{border-bottom:1px solid var(--rule)}
@@ -134,7 +137,7 @@ summary small{color:var(--muted);font-size:12px;max-width:30%;font-weight:400}
 article{padding:0 0 17px 16px;margin-bottom:10px;border-left:3px solid var(--rule);overflow-wrap:anywhere}
 article b{color:var(--accent);font-size:14px}
 article p{white-space:pre-line;margin:5px 0 10px;line-height:1.8}
-article a,article button,#ask a{color:var(--accent);font-weight:600;font-size:13px;margin-right:14px;padding:3px 0}
+article a,article button,#ask a{color:var(--vp-c-brand-1);font-weight:600;font-size:13px;margin-right:14px;padding:3px 0}
 #more{width:100%;margin-top:22px;border-radius:8px;background:var(--soft);color:var(--accent);padding:10px}
 .hint{margin:14px 0 6px}
 .scroll{position:fixed;z-index:3;right:7px;bottom:20px;display:grid;gap:8px}
