@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'">
+<title>Bussei.jp</title>
+<style>body,html,main{height:100%;margin:0}body{font:16px/1.6 system-ui,sans-serif;background:white;color:#193253}</style>
+<main data-llm-main aria-live="polite"></main>
+<script type="module">
+ const params=new URLSearchParams(location.search)
+ const en=params.get('lang')==='en'
+ document.documentElement.lang=en?'en':'ja'
+ const host=document.querySelector('main')
+ host.textContent=en?'Opening chat…':'質問欄を準備しています…'
+ const parentOrigin=new URL(document.referrer||location.href).origin
+ const trusted=['https://bussei.jp','https://review.bussei.jp','https://notes.bussei.jp','https://ai.bussei.jp','https://llm.bussei.jp'].includes(parentOrigin)
+ const signal=type=>{if(trusted&&parent!==window)parent.postMessage({type},parentOrigin)}
+ try{
+   const module=await import(en?'/llm/assistant/en-widget.js?v=6':'/llm/assistant/widget.js?v=13')
+   module.mount()
+   const root=host.querySelector('#bussei-chat').shadowRoot
+   const id=params.get('topic'),scope=root.querySelector('#scope')
+   if(id&&[...scope.options].some(o=>o.value===id)){
+     scope.value=id
+     scope.dispatchEvent(new Event('change'))
+   }
+   document.addEventListener('keydown',e=>{if(e.key==='Escape')signal('bussei-panel-close')})
+   signal('bussei-panel-ready')
+ }catch{
+   host.textContent=en?'Open the full chat using the link above.':'上のリンクから質問ページを開いてください。'
+ }
+</script>
+</html>

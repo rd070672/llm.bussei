@@ -148,8 +148,12 @@ html[lang=en] .chat-page .VPHome .VPHero .tagline{max-width:24em}
 #moreTools{white-space:nowrap;color:var(--accent)}
 #moreTools span{display:inline-block}
 #moreTools[aria-expanded=true] span{transform:rotate(180deg)}
-#tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:4px;padding:10px 0;border-bottom:1px solid var(--rule)}
-#tools button{text-align:left;padding:8px 10px;border-radius:6px;font-size:14px}
+#tools{padding:10px 0 0}
+#tools details{border:0;margin-bottom:6px}
+#faq #tools summary{padding:8px 14px;background:var(--soft);border-radius:6px;font-size:15px}
+#faq #tools summary small{font-size:13px;font-variant-numeric:tabular-nums}
+#tools details>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:6px 0}
+#tools button{text-align:left;line-height:1.5;padding:9px 12px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
 #tools [aria-pressed=true]{background:var(--tint);color:var(--accent)}
 
 #dataset:not([hidden]){display:flex;gap:12px;align-items:center;font-weight:600;margin-bottom:12px;font-size:14px}
@@ -196,14 +200,27 @@ article p{line-height:1.8}
 @media(max-width:767px){
  .tabs{flex:1;justify-content:space-between;gap:0}
  .tabs button,#moreTools{padding:10px 5px;font-size:14px}
- #picker{gap:8px}
+ #picker{gap:4px;flex-wrap:wrap;align-items:center}
+ .faq-page:has(#moreTools[aria-expanded=true]) .page-scroll{visibility:hidden}
  #moreTools.on{border-color:var(--accent);background:var(--tint)}
- #tools{max-height:48vh;overflow:auto}
- #faq summary{padding:14px 17px 14px 0;gap:6px;font-size:15px}
+ #tools details>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tools button{padding:8px;min-height:44px}
+ .tabs{flex-wrap:wrap;overflow:visible;flex-basis:100%}
+ .tabs button{min-height:44px}
+ .tabs .extra{max-width:100%}
+ .tabs .extra .full{white-space:nowrap}
+ #moreTools{margin-left:auto;min-height:42px}
+
+ #rows summary{padding:14px 17px 14px 0;gap:6px;font-size:15px}
  article{padding-right:18px}
  #ask:target{scroll-margin-top:8px}
 }
 @media(max-width:540px){
+ .tabs{display:grid;grid-template-columns:1fr 1fr minmax(44%,max-content)}
+
+ .tabs button:last-child.extra{grid-column:1/-1}
+ .tabs button{white-space:normal;overflow-wrap:anywhere}
+ #tools details>div{grid-template-columns:1fr}
  .tabs button,#moreTools{padding:10px 3px;font-size:14px}
  #moreTools{font-size:13px}
  #picker{gap:5px}

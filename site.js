@@ -31,7 +31,7 @@ if(input){
    if(!box){
      opening=true
      try{
-       const mod=await import(en?'/llm/assistant/en-widget.js?v=5':'/llm/assistant/widget.js?v=12')
+       const mod=await import(en?'/llm/assistant/en-widget.js?v=6':'/llm/assistant/widget.js?v=13')
        box=node('section','')
        box.id='faq-dialog'
        box.setAttribute('role','dialog')
@@ -91,9 +91,9 @@ function expand(open){
 async function setup(){
  more.onclick=()=>expand(panel.hidden)
  panel.onkeydown=e=>{if(e.key==='Escape'){expand(false);more.focus()}}
- const response=await fetch(home+'faq.json?v=7')
+ const response=await fetch(home+'faq.json?v=8')
  if(!response.ok)throw Error('faq')
- const {labels,rows,datasets}=await response.json()
+ const {labels,rows,datasets,categories:groups}=await response.json()
  const guide=(q,text,path)=>({q,kind:'common',answers:[{tool:'all',text,href:'https://bussei.jp/'+(en?'en/':'')+path,aliases:['Bussei LLM']}]})
  rows.splice(en?0:6,0,
   guide(t('Bussei LLM には何を質問できますか？','What can I ask Bussei LLM?'),
@@ -113,7 +113,7 @@ async function setup(){
   if(en)return
   view.replaceChildren()
   view.add(new Option('よくある質問',''))
-  for(const [key,label] of [['common','共通の質問'],['example','計算例・単位換算'],['reference','解説資料']]){
+  for(const [key,label] of [['common','共通の質問'],['practice','結果の読み方・検証'],['input','入力範囲・選択肢'],['example','計算例・単位換算'],['reference','解説資料']]){
    if(rows.some(r=>r.kind===key&&(topic==='all'||r.answers.some(a=>a.tool===topic))))view.add(new Option(label,key))
   }
   view.hidden=view.length<2
@@ -126,16 +126,17 @@ async function setup(){
   history.replaceState(null,'',u);$('#locale').search=u.search
   input.value='';filter()
  }
- const keys=Object.keys(labels),primary=keys.slice(0,6)
- const short={all:t('全体','All'),ai:'AI',micromagnetics:'LLG','domain-wall':t('磁壁幅','Wall'),demag:t('反磁場','Demag'),'skin-depth':t('表皮深さ','Skin')}
+ const keys=Object.keys(labels),primary=['all','ai','micromagnetics','crystal-ai','dft','phase-field']
+ const short={all:t('全体','All'),ai:'AI',micromagnetics:'LLG','crystal-ai':t('生成AI','GenAI'),dft:'DFT','phase-field':t('フェーズフィールド','Phase field')}
  const compact=matchMedia('(max-width:767px)')
- const toggleLabel=()=>{more.firstChild.textContent=compact.matches?t('一覧 ','Tools '):t('ツール一覧 ','All tools ')}
  more.setAttribute('aria-label',t('ツール一覧','All tools'))
- toggleLabel();compact.addEventListener('change',toggleLabel)
  const initial=new URLSearchParams(location.search).get('topic')
  let topic=keys.includes(initial)?initial:'all',shown=0,matched=[]
- const titles={micromagnetics:t('マイクロ磁気（LLG）','Micromagnetics (LLG)'),'domain-wall':t('磁壁幅・交換長','Domain wall'),demag:t('反磁場係数','Demagnetization'),'skin-depth':t('表皮深さ','Skin depth')}
- for(const r of rows)for(const a of r.answers)a.terms=norm([r.q,...a.aliases,a.text,labels[a.tool],a.tool,datasets[a.dataset]||''].join(' '))
+ const titles={...short,micromagnetics:t('マイクロ磁気（LLG）','Micromagnetics (LLG)'),dft:t('DFT計算','DFT calculations'),'crystal-ai':t('生成AI','Generative AI')}
+ for(const r of rows)for(const a of r.answers){
+  a.terms=norm([r.q,...a.aliases,a.text,labels[a.tool],titles[a.tool]||'',a.tool,datasets[a.dataset]||''].join(' '))
+  a.questions=[r.q,...a.aliases].map(text=>norm(text).replace(/\s+/g,''))
+ }
  labels.ai='AI'
  function append(){
   const part=matched.slice(shown,shown+25)
@@ -177,13 +178,14 @@ async function setup(){
  }
  function filter(){
   const query=norm(input.value).split(/\s+/).filter(Boolean)
+  const full=query.join('')
   matched=[]
   for(const r of rows){
    if(!en && (view.value ? r.kind!==view.value : !query.length && ['example','reference'].includes(r.kind)))continue
-   const answers=r.answers.filter(a=>(topic==='all'||a.tool===topic)&&(!dataset.value||a.dataset===dataset.value)&&query.every(s=>a.terms.includes(s)))
+   const answers=r.answers.filter(a=>(topic==='all'||a.tool===topic)&&(!dataset.value||a.dataset===dataset.value)&&(!full||a.questions.includes(full)||query.every(s=>a.terms.includes(s))))
    if(answers.length){
     const title=norm(r.q)
-    const rank=title===query.join(' ')?0:query.every(s=>title.includes(s))?1:2
+    const rank=answers.some(a=>a.questions.includes(full))?0:query.every(s=>title.includes(s))?1:2
     matched.push({q:r.q,answers,rank})
    }
   }
@@ -222,7 +224,11 @@ async function setup(){
   }
   more.classList.toggle('on',!primary.includes(id))
   $('#questions').setAttribute('aria-labelledby','tab-'+id)
-  for(const btn of panel.children)btn.setAttribute('aria-pressed',String(btn.dataset.id===id))
+  for(const btn of panel.querySelectorAll('button')){
+   const selected=btn.dataset.id===id
+   btn.setAttribute('aria-pressed',String(selected))
+   if(selected)btn.closest('details').open=true
+  }
   expand(false)
   input.value='';filter()
   if(focus){
@@ -238,8 +244,20 @@ async function setup(){
   const i=e.key==='Home'?0:e.key==='End'?ids.length-1:(ids.indexOf(topic)+(e.key==='ArrowLeft'?-1:1)+ids.length)%ids.length
   select(ids[i],true)
  }
- for(const id of keys.slice(2)){
-  const btn=node('button',labels[id]);btn.dataset.id=id;btn.onclick=()=>select(id,true);panel.append(btn)
+ for(const {title,ids} of groups){
+  const group=node('details',''),summary=node('summary',''),list=node('div','')
+  const resetGroup=()=>{group.open=!compact.matches||ids.includes(topic)}
+  compact.addEventListener('change',resetGroup)
+  resetGroup()
+  summary.append(node('span',title),node('small',String(ids.length)))
+  for(const id of ids){
+   const btn=node('button',labels[id])
+   btn.dataset.id=id
+   btn.onclick=()=>select(id,true)
+   list.append(btn)
+  }
+  group.append(summary,list)
+  panel.append(group)
  }
  input.oninput=filter
  $('#more').onclick=append
@@ -247,12 +265,12 @@ async function setup(){
  if(location.hash==='#query')find()
 }
 async function openChat(){
- const module=await import(en?'/llm/assistant/en-widget.js?v=5':'/llm/assistant/widget.js?v=12')
+ const module=await import(en?'/llm/assistant/en-widget.js?v=6':'/llm/assistant/widget.js?v=13')
  module.mount()
  const shadow=chat.querySelector('#bussei-chat').shadowRoot
  const scope=shadow.querySelector('#scope')
  const dock=$('.page-scroll')
- const field=shadow.querySelector('form input')
+ const field=shadow.querySelector('form textarea')
  if(field){
   const avoidOverlap=()=>{
    const box=chat.getBoundingClientRect(),area=dock.getBoundingClientRect()
