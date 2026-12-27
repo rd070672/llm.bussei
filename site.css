@@ -65,9 +65,9 @@ html[lang=en] .chat-page .VPHome .VPHero .tagline{max-width:24em}
 .hero-actions{display:flex;gap:12px;margin-top:32px}
 .hero-actions a{
  display:grid;place-items:center;width:108px;min-height:40px;border-radius:24px;
- color:#101923;background:color-mix(in srgb,var(--accent) 36%,white);border:1px solid transparent;font-size:14px;font-weight:600;white-space:nowrap;
+ color:var(--bussei-action-text);background:var(--bussei-action-bg);border:1px solid transparent;font-size:14px;font-weight:600;white-space:nowrap;
 }
-.hero-actions a:hover{background:color-mix(in srgb,var(--accent) 22%,white)}
+.hero-actions a:hover{background:var(--bussei-action-hover)}
 .hero-actions a:focus-visible{outline:2px solid white;outline-offset:4px}
 @media(max-width:767px){
  .hero-actions a{line-height:38px}
