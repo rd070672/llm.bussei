@@ -5,6 +5,58 @@ const chat=$('[data-llm-main]'), input=$('#query'), more=$('#moreTools'), panel=
 const home=en?'/en/':'/'
 const faqPath=home+'faq/'
 const link=$('.ask-link')
+// The FAQ keeps its own last selected tool. Mount locally, without a second
+// copy of the model or an iframe on llm.bussei.jp.
+let picker,opening=false
+function syncFaqScope(id){
+ if(!picker||picker.value===id)return
+ picker.value=id
+ picker.dispatchEvent(new Event('change'))
+}
+if(input){
+ const trigger=$('.ask-site')
+ const close=()=>{
+   const box=$('#faq-dialog')
+   if(box)box.hidden=true
+   trigger.setAttribute('aria-expanded','false')
+   trigger.focus({preventScroll:true})
+ }
+ trigger.setAttribute('aria-expanded','false')
+ trigger.addEventListener('click',async event=>{
+   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button)return
+   event.preventDefault()
+   if(opening)return
+   let box=$('#faq-dialog')
+   if(box&&!box.hidden){close();return}
+   if(!box){
+     opening=true
+     try{
+       const mod=await import(en?'/llm/assistant/en-widget.js?v=5':'/llm/assistant/widget.js?v=12')
+       box=node('section','')
+       box.id='faq-dialog'
+       box.setAttribute('role','dialog')
+       box.setAttribute('aria-label',t('Bussei.jpに質問する','Ask Bussei.jp'))
+       const dismiss=node('button',t('閉じる ×','Close ×')),body=node('div','')
+       dismiss.type='button'
+       dismiss.onclick=close
+       body.dataset.llmMain=''
+       box.append(dismiss,body)
+       box.onkeydown=e=>{if(e.key==='Escape')close()}
+       document.body.append(box)
+       mod.mount()
+       picker=body.querySelector('#bussei-chat').shadowRoot.querySelector('#scope')
+       syncFaqScope(new URL(location.href).searchParams.get('topic')||'all')
+     }catch{
+       box?.remove()
+       location.assign(trigger.href)
+       return
+     }finally{opening=false}
+   }
+   box.hidden=false
+   trigger.setAttribute('aria-expanded','true')
+   box.querySelector('button').focus({preventScroll:true})
+ })
+}
 if(chat&&location.hash==='#faq')location.replace(faqPath+location.search+'#faq')
 const node=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[?。!]/g,'').trim()
@@ -145,6 +197,7 @@ async function setup(){
  function select(id,focus=false){
   if(!keys.includes(id))return
   topic=id
+  syncFaqScope(id)
   categories()
   const link=new URL(location.href)
   $('#dataset').hidden=id!=='ai'
@@ -194,7 +247,7 @@ async function setup(){
  if(location.hash==='#query')find()
 }
 async function openChat(){
- const module=await import(en?'/llm/assistant/en-widget.js?v=5':'/llm/assistant/widget.js?v=11')
+ const module=await import(en?'/llm/assistant/en-widget.js?v=5':'/llm/assistant/widget.js?v=12')
  module.mount()
  const shadow=chat.querySelector('#bussei-chat').shadowRoot
  const scope=shadow.querySelector('#scope')

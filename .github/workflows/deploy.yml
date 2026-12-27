@@ -39,7 +39,7 @@ jobs:
           }
           JS
           mkdir -p public/faq public/en/faq
-          cp index.html portal.css site.css site.js bussei.svg llm-attention.webp llm-small.webp faq.json CNAME .nojekyll public/
+          cp index.html panel.html portal.css site.css site.js bussei.svg llm-attention.webp llm-small.webp faq.json CNAME .nojekyll public/
           cp en/index.html en/faq.json public/en/
           cp faq/index.html public/faq/
           cp en/faq/index.html public/en/faq/
