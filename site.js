@@ -14,7 +14,10 @@ function theme(dark){
 }
 try{theme((localStorage.getItem('theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark')}catch{}
 $('#theme').onclick=()=>{const dark=!document.documentElement.classList.contains('dark');theme(dark);try{localStorage.setItem('theme',dark?'dark':'light')}catch{}}
-$('#up').onclick=()=>scrollTo(0,0)
+function jump(down){
+ scrollTo({top:down?document.documentElement.scrollHeight:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+}
+$('#up').onclick=()=>jump(false)
 const menu=$('#menu')
 const find=()=>{
  if(!input){location.assign(link.href+'#query');return}
@@ -28,7 +31,7 @@ const closeMenu=()=>menu.setAttribute('aria-expanded','false')
 menu.onclick=()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'))
 document.addEventListener('click',e=>{if(!menu.contains(e.target))closeMenu()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus()}})
-$('#down').onclick=()=>scrollTo(0,document.documentElement.scrollHeight)
+$('#down').onclick=()=>jump(true)
 function expand(open){
  panel.hidden=!open
  more.setAttribute('aria-expanded',String(open))
@@ -36,10 +39,33 @@ function expand(open){
 async function setup(){
  more.onclick=()=>expand(panel.hidden)
  panel.onkeydown=e=>{if(e.key==='Escape'){expand(false);more.focus()}}
- const response=await fetch(home+'faq.json')
+ const response=await fetch(home+'faq.json?v=7')
  if(!response.ok)throw Error('faq')
  const {labels,rows,datasets}=await response.json()
+ const guide=(q,text,path)=>({q,kind:'common',answers:[{tool:'all',text,href:'https://bussei.jp/'+(en?'en/':'')+path,aliases:['Bussei LLM']}]})
+ rows.splice(en?0:6,0,
+  guide(t('Bussei LLM には何を質問できますか？','What can I ask Bussei LLM?'),
+   t('計算ツールの選び方、入力値の単位、結果の読み方を質問できます。例えば「Fe の磁気異方性を調べたい。磁化方向はどう選ぶ？」のように、材料名と調べたい量を添えてください。','Ask which tool to use, which units to enter or how to interpret a result. Include the material and quantity of interest. For example, “Which magnetization directions should I use to study anisotropy in Fe?”'),'about#llm'),
+  guide(t('質問やモデルはどこで処理・保存されますか？','Where are my questions processed and models stored?'),
+   t('質問はブラウザ内で処理します。モデルの追加は任意です。保存した索引やモデルは「モデル設定」から削除できます。','Questions are processed in your browser. Models are optional. You can remove downloaded indexes and models in the model settings.'),'privacy#llm'),
+  guide(t('回答の数値や出典を確認するには？','How can I verify an answer?'),
+   t('回答のリンク先で式の前提、単位、適用範囲を確認し、同じ入力条件で計算してください。誤りを見つけた場合は、該当ページと回答の該当箇所をお知らせください。','Check assumptions, units and limits in the linked source. Repeat the calculation with the same inputs. To report an error, include the page and the relevant part of the answer.'),'contact')
+ )
  const dataset=$('#dataset select')
+ const view=node('select','')
+ view.id='faq-kind'
+ view.setAttribute('aria-label','質問の種類')
+ if(!en)$('#dataset').after(view)
+ view.onchange=filter
+ function categories(){
+  if(en)return
+  view.replaceChildren()
+  view.add(new Option('よくある質問',''))
+  for(const [key,label] of [['common','共通の質問'],['example','計算例・単位換算'],['reference','解説資料']]){
+   if(rows.some(r=>r.kind===key&&(topic==='all'||r.answers.some(a=>a.tool===topic))))view.add(new Option(label,key))
+  }
+  view.hidden=view.length<2
+ }
  for(const [id,name] of Object.entries(datasets).sort((a,b)=>a[1].localeCompare(b[1],en?'en':'ja')))dataset.add(new Option(name,id))
  dataset.onchange=()=>{
   const u=new URL(location.href)
@@ -57,7 +83,7 @@ async function setup(){
  const initial=new URLSearchParams(location.search).get('topic')
  let topic=keys.includes(initial)?initial:'all',shown=0,matched=[]
  const titles={micromagnetics:t('マイクロ磁気（LLG）','Micromagnetics (LLG)'),'domain-wall':t('磁壁幅・交換長','Domain wall'),demag:t('反磁場係数','Demagnetization'),'skin-depth':t('表皮深さ','Skin depth')}
- for(const r of rows)for(const a of r.answers)a.terms=norm([r.q,...a.aliases,a.text,labels[a.tool],a.tool].join(' '))
+ for(const r of rows)for(const a of r.answers)a.terms=norm([r.q,...a.aliases,a.text,labels[a.tool],a.tool,datasets[a.dataset]||''].join(' '))
  labels.ai='AI'
  function append(){
   const part=matched.slice(shown,shown+25)
@@ -66,7 +92,7 @@ async function setup(){
    summary.append(node('span',q))
    if(topic==='all'){
      const ids=[...new Set(answers.map(a=>a.tool))]
-     summary.append(node('small',ids.length===1?labels[ids[0]]:ids.length+t('ツール',' tools')))
+     summary.append(node('small',ids.length===1?(datasets[answers[0].dataset]||labels[ids[0]]):ids.length+t('ツール',' tools')))
    }
    if(topic==='ai'&&answers[0].dataset)summary.append(node('small',datasets[answers[0].dataset]))
    item.append(summary)
@@ -84,6 +110,11 @@ async function setup(){
       section.append(btn)
      }
      if(a.href!=='https://llm.bussei.jp/'+(en?'en/':''))section.append(link)
+     for(const ref of a.links||[]){
+      const related=node('a',ref.title+' ↗')
+      related.href=ref.url;related.target='_blank';related.rel='noopener'
+      section.append(related)
+     }
      item.append(section)
     }
    })
@@ -96,9 +127,15 @@ async function setup(){
   const query=norm(input.value).split(/\s+/).filter(Boolean)
   matched=[]
   for(const r of rows){
+   if(!en && (view.value ? r.kind!==view.value : !query.length && ['example','reference'].includes(r.kind)))continue
    const answers=r.answers.filter(a=>(topic==='all'||a.tool===topic)&&(!dataset.value||a.dataset===dataset.value)&&query.every(s=>a.terms.includes(s)))
-   if(answers.length)matched.push({q:r.q,answers})
+   if(answers.length){
+    const title=norm(r.q)
+    const rank=title===query.join(' ')?0:query.every(s=>title.includes(s))?1:2
+    matched.push({q:r.q,answers,rank})
+   }
   }
+  if(query.length)matched.sort((a,b)=>a.rank-b.rank)
   $('#subject').textContent=labels[topic]
   $('output').textContent=matched.length.toLocaleString()+t(' 件',' questions')
   $('#rows').replaceChildren()
@@ -108,6 +145,7 @@ async function setup(){
  function select(id,focus=false){
   if(!keys.includes(id))return
   topic=id
+  categories()
   const link=new URL(location.href)
   $('#dataset').hidden=id!=='ai'
   if(id!=='ai'||!Object.hasOwn(datasets,link.searchParams.get('dataset')))link.searchParams.delete('dataset')
@@ -116,7 +154,7 @@ async function setup(){
   else link.searchParams.set('topic',id)
   history.replaceState(null,'',link)
   $('#locale').search=link.search
-  $('.ask-link').search=topic==='all'?'':'?topic='+encodeURIComponent(id)
+  $('.ask-site').search=$('.ask-link').search=topic==='all'?'':'?topic='+encodeURIComponent(id)
   tabs.replaceChildren()
   for(const key of primary.includes(id)?primary:[...primary,id]){
    const title=key==='ai'?'AI':titles[key]||labels[key]
@@ -156,17 +194,43 @@ async function setup(){
  if(location.hash==='#query')find()
 }
 async function openChat(){
- const module=await import(en?'/llm/assistant/en-widget.js?v=4':'/llm/assistant/widget.js?v=4')
+ const module=await import(en?'/llm/assistant/en-widget.js?v=5':'/llm/assistant/widget.js?v=10')
  module.mount()
- const scope=chat.querySelector('#bussei-chat').shadowRoot.querySelector('#scope')
+ const shadow=chat.querySelector('#bussei-chat').shadowRoot
+ const scope=shadow.querySelector('#scope')
+ const dock=$('.page-scroll')
+ const field=shadow.querySelector('form input')
+ if(field){
+  const avoidOverlap=()=>{
+   const box=chat.getBoundingClientRect(),area=dock.getBoundingClientRect()
+   const edge=innerHeight-parseFloat(getComputedStyle(dock).bottom)
+   const overlaps=box.right>area.left&&box.top<edge+8&&box.bottom>edge-area.height-8
+   dock.classList.toggle('covering-form',overlaps)
+  }
+  const observer=new ResizeObserver(avoidOverlap)
+  observer.observe(chat)
+  addEventListener('scroll',avoidOverlap,{passive:true})
+  addEventListener('resize',avoidOverlap)
+  $('.hero-actions a[href="#ask"]').onclick=$('.ask-site').onclick=event=>{
+   event.preventDefault()
+   $('#ask').scrollIntoView({block:'center'})
+   field.focus({preventScroll:true})
+  }
+ }
+ const origin=new URLSearchParams(location.search)
+ const src=origin.get('from'),path=origin.get('path')
+ const context=['ai','notes','review','tools'].includes(src)&&/^\/[\w/-]+$/.test(path||'')?'?'+new URLSearchParams({from:src,path}):''
  function sync(){
-  const search=scope.value?'?topic='+encodeURIComponent(scope.value):''
+  const search=scope.value?'?topic='+encodeURIComponent(scope.value):context
   link.search=$('#hero-faq').search=$('#locale').search=search
   history.replaceState(null,'',home+search+location.hash)
  }
  scope.addEventListener('change',sync)
  sync()
- if(location.hash==='#ask')$('#ask').scrollIntoView()
+ if(location.hash==='#ask'){
+   window.scrollTo({top:0,behavior:'instant'})
+   if(matchMedia('(pointer:fine)').matches)field?.focus({preventScroll:true})
+ }
 }
 if(input)setup().catch(error=>{
  console.error(error)

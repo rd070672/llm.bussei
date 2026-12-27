@@ -47,7 +47,7 @@ jobs:
           cp -R tools-release/src/public/llm/{assistant,licenses.txt} public/llm/
           test -s public/llm/assistant/wllama-compat-4.1.0.wasm
           grep -q 'ggml authors' public/llm/licenses.txt
-          cp llm/assistant/{widget,en-widget,en-worker,qwen}.js llm/assistant/wllama-4.1.0.wasm public/llm/assistant/
+          cp llm/assistant/{widget,worker,ruri,en-widget,en-worker,qwen}.js llm/assistant/wllama-4.1.0.wasm public/llm/assistant/
           node - <<'JS'
           const fs = require('node:fs')
           const file = 'public/llm/assistant/manuals/ja-rietveld.json'

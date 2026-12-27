@@ -1,11 +1,17 @@
 *{box-sizing:border-box}
+/* Use the same type scale and mobile text adjustment as Tools (VitePress). */
+html{font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+ font-synthesis:style;text-rendering:optimizeLegibility;
+ -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
 :root{
  --accent:#AC7608;--vp-button-brand-hover-bg:color-mix(in srgb,var(--accent) 72%,#101923);
- --vp-nav-height:0px;--vp-c-text-1:#3c3c43;--vp-c-text-2:#67676c;--vp-c-divider:#e2e2e3;
+ --vp-nav-height:0px;--vp-c-text-1:#3c3c43;--vp-c-text-2:#67676c;--vp-c-divider:#e2e2e3;--vp-c-bg-elv:white;
  --vp-input-border-color:#c2c2c4;--vp-input-switch-bg-color:#ededee;--vp-c-neutral-inverse:white;
  --vp-shadow-1:0 1px 2px #0002;--soft:#f6f6f7;--tint:var(--vp-c-brand-soft);color-scheme:light;scroll-padding-top:54px
 }
-:root.dark{--vp-button-brand-hover-bg:var(--vp-c-brand-2);--vp-c-text-1:#dfdfe8;--vp-c-text-2:#b6bdce;--vp-c-divider:#354256;--vp-input-border-color:#52525b;--vp-input-switch-bg-color:#303039;--vp-c-neutral-inverse:#191a20;--soft:#202937;color-scheme:dark}
+:root.dark{--vp-button-brand-hover-bg:var(--vp-c-brand-2);--vp-c-text-1:#dfdfe8;--vp-c-text-2:#b6bdce;--vp-c-divider:#354256;--vp-c-bg-elv:#202937;--vp-input-border-color:#52525b;--vp-input-switch-bg-color:#303039;--vp-c-neutral-inverse:#191a20;--soft:#202937;color-scheme:dark}
 body{padding-top:var(--vp-layout-top-height);--bg:var(--paper);--fg:var(--ink);--rule:var(--vp-c-divider);margin:0;color:var(--ink);font:16px/1.5 var(--vp-font-family-base)}
 h1,h2,p{margin:0}
 a{color:inherit;text-decoration:none}
@@ -17,8 +23,18 @@ button,input,select{color:inherit;font:inherit;border:0;background:none;padding:
 .VPSocialLink{display:grid;place-items:center;width:36px;height:36px;color:var(--vp-c-text-2)}
 .local-nav{position:absolute;top:var(--vp-layout-top-height);inset-inline:0;height:64px;color:white;display:flex;align-items:center;justify-content:end;padding-inline:calc((100% - var(--series-width))/2);background:linear-gradient(180deg,#000719f0,#00071980 65%,transparent);z-index:2;text-shadow:0 1px 5px #020919}
 #links{display:flex;font-size:14px;font-weight:500}
-.local-title{font-size:16px;font-weight:650;line-height:44px;margin-right:auto}
+.local-title{display:flex;align-items:center;min-height:44px;font-size:16px;font-weight:600;line-height:24px;margin-right:auto}
+/* Match the compact title in the shared VitePress navigation. */
+@media(min-width:768px) and (max-width:839px){
+ .local-title{font-size:14px}
+}
 .ask-link{font-weight:600;font-size:14px;padding:10px 12px;white-space:nowrap}
+@media(min-width:768px) and (max-width:1199px){
+ #links,.ask-link{font-size:13px}
+}
+@media(min-width:768px) and (max-width:899px),(min-width:960px) and (max-width:1019px){
+ #links,.ask-link{font-size:12px}
+}
 .ask-link:hover{text-decoration:underline}
 @media(max-width:960px){
  .local-nav #links a{padding-inline:6px}
@@ -34,45 +50,44 @@ button,input,select{color:inherit;font:inherit;border:0;background:none;padding:
 /* Tools / Data & AI の表紙と同じ高さ・余白。上部の共通ナビも背景に含める。 */
 .chat-page{padding-top:0;--vp-nav-height:64px}
 .chat-page .VPHome .VPHero.VPHomeHero{
- --base-height:clamp(740px,100svh,848px);
- --top-gap:clamp(44px,6vw,80px);
- --buttons-end:calc(348px + var(--top-gap));
- min-height:calc(var(--buttons-end) + (var(--base-height) - var(--buttons-end)) * .7);
- padding-block:calc(var(--vp-nav-height) + var(--vp-layout-top-height) + var(--top-gap)) clamp(32px,4vw,52px);
+ min-height:0;
+ padding-block:calc(var(--vp-nav-height) + var(--vp-layout-top-height) + clamp(22px,3vw,42px)) clamp(28px,4vw,48px);
  /* Keep the focus (74% of the artwork) within 86% of the viewport. */
  background-position:center,center,min(0px,74% + 12vw) center;
 }
 .chat-page .VPHome .VPHero.VPHomeHero .heading .text{
- width:fit-content;margin-top:1lh;font-size:56px;line-height:64px;
+ width:fit-content;margin-top:0;font-size:56px;line-height:64px;
 }
 .chat-page .VPHome .VPHero .tagline{
- max-width:13em;text-wrap:balance;font-size:24px;line-height:36px;letter-spacing:normal;padding-top:12px;
+ max-width:20em;text-wrap:balance;font-size:24px;line-height:36px;letter-spacing:normal;padding-top:12px;
 }
-html[lang=en] .chat-page .VPHome .VPHero .tagline{max-width:16em}
+html[lang=en] .chat-page .VPHome .VPHero .tagline{max-width:24em}
 .hero-actions{display:flex;gap:12px;margin-top:32px}
 .hero-actions a{
  display:grid;place-items:center;width:108px;min-height:40px;border-radius:24px;
- color:white;background:#0c1b32ca;border:1px solid #ffffff91;font-size:14px;font-weight:600;white-space:nowrap;
+ color:#101923;background:color-mix(in srgb,var(--accent) 36%,white);border:1px solid transparent;font-size:14px;font-weight:600;white-space:nowrap;
 }
-.hero-actions a:hover{background:#203452}
-.hero-actions a:first-child{background:var(--vp-button-brand-bg);color:var(--vp-button-brand-text);border-color:transparent}
-.hero-actions a:first-child:hover{background:var(--vp-button-brand-hover-bg)}
+.hero-actions a:hover{background:color-mix(in srgb,var(--accent) 22%,white)}
 .hero-actions a:focus-visible{outline:2px solid white;outline-offset:4px}
+@media(max-width:767px){
+ .hero-actions a{line-height:38px}
+}
+@media(max-width:500px){
+ .hero-actions a{font-size:13px}
+}
 @media(max-width:420px){
  .hero-actions{gap:6px;margin-top:24px}
- .hero-actions a{flex:1;font-size:clamp(12px,3.4vw,14px);min-height:44px}
+ .hero-actions a{flex:1;min-height:44px}
 }
 @media(max-width:959px){
  .chat-page .VPHome .VPHero.VPHomeHero{
-  --base-height:clamp(520px,72svh,740px);
-  --buttons-end:calc(324px + var(--top-gap));
+  padding-bottom:28px;
  }
  .chat-page .VPHome .VPHero.VPHomeHero .heading .text{font-size:48px;line-height:56px}
  .chat-page .VPHome .VPHero .tagline{font-size:20px;line-height:32px}
 }
 @media(max-width:767px){
  .chat-page .VPHome .VPHero.VPHomeHero{
-  --buttons-end:316px;
   background-image:linear-gradient(180deg,#030b20b8,transparent 35%),linear-gradient(90deg,#061127d9,#06112796 60%,transparent 98%),var(--cover);
  }
 }
@@ -80,8 +95,21 @@ html[lang=en] .chat-page .VPHome .VPHero .tagline{max-width:16em}
  .chat-page .VPHome .VPHero.VPHomeHero .heading .text{font-size:min(32px,8.6vw);line-height:40px}
  .chat-page .VPHome .VPHero .tagline{padding-top:8px;font-size:clamp(14px,4.4vw,18px);line-height:1.65}
 }
+@media(min-width:640px) and (max-width:767px){
+ html[lang=en] .chat-page .VPHome .VPHero .tagline{line-height:1.4}
+}
+@media(min-width:640px) and (max-width:670px){
+ html[lang=en] .chat-page .VPHome .VPHero.VPHomeHero .heading .text{font-size:42px}
+}
+@media(max-width:670px){
+ html[lang=en] .hero-actions a{font-size:13px}
+}
 @media(max-width:560px){
  html[lang=en] .chat-page .VPHome .VPHero .tagline{font-size:clamp(14px,4vw,18px);line-height:1.55}
+ html[lang=en] .hero-actions a{font-size:12px}
+}
+@media(max-width:360px){
+ html[lang=en] .hero-actions a{font-size:11.5px}
 }
 .series-entrance.faq-page .VPHome .VPHero.VPHomeHero{
  background-image:linear-gradient(180deg,#01082070,transparent 30%),linear-gradient(90deg,#020a1f9c 30%,transparent 60%),var(--cover);
@@ -91,20 +119,19 @@ html[lang=en] .chat-page .VPHome .VPHero .tagline{max-width:16em}
 .series-entrance{--paper:white}
 #ask,#faq{max-width:960px;margin-top:clamp(18px,2.2vw,32px)}
 #ask{text-align:center;color:var(--vp-c-brand-1)}
-/* 旧パネルから見出し・対象選択・入力欄を除いた会話部分だけを約3倍にする。 */
-[data-llm-main]{
- --conversation-height:clamp(124px,calc(100svh - clamp(278px,24vw,400px) - 389px),425px);
- text-align:left;color:var(--ink);
-}
-.chat-page .scroll{display:none}
+[data-llm-main]{text-align:left;color:var(--ink)}
 #questions{margin-top:20px}
 .searchbar{margin-bottom:14px}
 #query{width:100%;padding:10px 16px;font-size:16px;line-height:1.5;background:var(--soft);border:1px solid var(--rule);border-radius:8px}
 .tabs,.meta,#picker,summary{display:flex;align-items:center}
 .meta{justify-content:space-between}
+#faq-kind{max-width:100%;padding:8px 12px;margin:0 0 14px;font:inherit;font-size:15px;color:var(--fg);background:var(--bg);border:1px solid var(--rule);border-radius:8px}
+@media(max-width:600px){#faq-kind{font-size:16px;width:100%}#rows summary small{overflow-wrap:anywhere;max-width:32%}}
 .hint,output{font-size:14px;color:var(--muted)}
-#faq,.scroll{--accent:var(--vp-c-brand-1)}
+#faq{--accent:var(--vp-c-brand-1)}
 #faq{display:flow-root}
+.faq-intro{margin:0 0 16px;line-height:1.75}
+.faq-intro a{text-decoration:underline;text-underline-offset:3px}
 #faq a{color:var(--accent)}
 #faq a:hover{text-decoration:underline}
 #faq summary{font-size:16px}
@@ -140,8 +167,6 @@ article p{white-space:pre-line;margin:5px 0 10px;line-height:1.8}
 article a,article button,#ask a{color:var(--vp-c-brand-1);font-weight:600;font-size:13px;margin-right:14px;padding:3px 0}
 #more{width:100%;margin-top:22px;border-radius:8px;background:var(--soft);color:var(--accent);padding:10px}
 .hint{margin:14px 0 6px}
-.scroll{position:fixed;z-index:3;right:7px;bottom:20px;display:grid;gap:8px}
-.scroll button{font-size:20px;border:1px solid var(--accent);color:var(--accent);background:var(--bg);width:38px;height:38px;border-radius:50%;box-shadow:0 2px 6px #132c521c}
 
 .tabs button{min-width:0;flex:none}
 .tabs .short,.tabs .extra .short{display:none}
@@ -173,8 +198,6 @@ article p{line-height:1.8}
  #tools{max-height:48vh;overflow:auto}
  #faq summary{padding:14px 17px 14px 0;gap:6px;font-size:15px}
  article{padding-right:18px}
- .scroll{right:2px;bottom:8px;gap:5px}
- .scroll button{width:32px;height:32px;font-size:18px}
  #ask:target{scroll-margin-top:8px}
 }
 @media(max-width:540px){
@@ -197,6 +220,14 @@ article p{line-height:1.8}
   background-image:linear-gradient(180deg,#010820c9,transparent 60%),linear-gradient(90deg,#010820e6,#01082077 65%,transparent),var(--cover)
  }
  #ask{width:calc(100% - 24px);margin-top:14px}
- [data-llm-main]{--conversation-height:clamp(124px,calc(100svh - 602px),322px)}
  .hint{font-size:12px;padding:0 8px}
 }
+
+/* Leave the inline composer and its send button accessible. */
+.chat-page:has([data-llm-main]:focus-within) .page-scroll,
+.chat-page .page-scroll.covering-form {visibility:hidden}
+
+/* Arrivals from a page already have a subject. Keep it above the fold. */
+.chat-page:has(#ask:target) .VPHome .VPHero.VPHomeHero{padding-block:calc(var(--vp-nav-height) + var(--vp-layout-top-height) + 18px) 22px}
+.chat-page:has(#ask:target) .VPHome .VPHero .heading .text{font-size:clamp(26px,4vw,36px);line-height:1.3}
+.chat-page:has(#ask:target) .VPHero :is(.tagline,.hero-actions){display:none}
