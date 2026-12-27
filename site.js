@@ -194,7 +194,7 @@ async function setup(){
  if(location.hash==='#query')find()
 }
 async function openChat(){
- const module=await import(en?'/llm/assistant/en-widget.js?v=5':'/llm/assistant/widget.js?v=10')
+ const module=await import(en?'/llm/assistant/en-widget.js?v=5':'/llm/assistant/widget.js?v=11')
  module.mount()
  const shadow=chat.querySelector('#bussei-chat').shadowRoot
  const scope=shadow.querySelector('#scope')
