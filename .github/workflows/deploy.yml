@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: rd070672/tools.bussei
-          ref: 52e5445a5affdcb2a03c5d6a66ba0ca1ec208cd7
+          ref: 0d42966af119d920b3941916ce9bc99c01d553b7
           path: tools-release
           sparse-checkout: src/public/llm
           persist-credentials: false
