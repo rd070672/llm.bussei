@@ -91,7 +91,7 @@ function expand(open){
 async function setup(){
  more.onclick=()=>expand(panel.hidden)
  panel.onkeydown=e=>{if(e.key==='Escape'){expand(false);more.focus()}}
- const response=await fetch(home+'faq.json?v=8')
+ const response=await fetch(home+'faq.json?v=9')
  if(!response.ok)throw Error('faq')
  const {labels,rows,datasets,categories:groups}=await response.json()
  const guide=(q,text,path)=>({q,kind:'common',answers:[{tool:'all',text,href:'https://bussei.jp/'+(en?'en/':'')+path,aliases:['Bussei LLM']}]})
