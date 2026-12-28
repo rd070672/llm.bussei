@@ -18,7 +18,7 @@
  const trusted=['https://bussei.jp','https://review.bussei.jp','https://notes.bussei.jp','https://ai.bussei.jp','https://llm.bussei.jp'].includes(parentOrigin)
  const signal=type=>{if(trusted&&parent!==window)parent.postMessage({type},parentOrigin)}
  try{
-   const module=await import(en?'/llm/assistant/en-widget.js?v=6':'/llm/assistant/widget.js?v=17')
+   const module=await import(en?'/llm/assistant/en-widget.js?v=6':'/llm/assistant/widget.js?v=18')
    module.mount()
    const root=host.querySelector('#bussei-chat').shadowRoot
    const id=params.get('topic'),scope=root.querySelector('#scope')
