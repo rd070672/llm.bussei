@@ -43,6 +43,10 @@ jobs:
           cp en/index.html en/faq.json public/en/
           cp faq/index.html public/faq/
           cp en/faq/index.html public/en/faq/
+          node --input-type=module - <<'JS'
+          import {writeSitemap} from './sitemap.mjs'
+          writeSitemap('public', ['index.html', 'faq/index.html', 'en/index.html', 'en/faq/index.html'])
+          JS
           mkdir -p public/llm
           cp -R tools-release/src/public/llm/{assistant,licenses.txt} public/llm/
           test -s public/llm/assistant/wllama-compat-4.1.0.wasm
