@@ -115,9 +115,6 @@ html[lang=en] .chat-page .VPHome .VPHero .tagline{max-width:24em}
 #ask,#faq{max-width:960px;margin-top:clamp(18px,2.2vw,32px)}
 #ask{text-align:center;color:var(--vp-c-brand-1)}
 [data-llm-main]{text-align:left;color:var(--ink)}
-#faq-dialog:not([hidden]){display:flex;flex-direction:column;position:fixed;z-index:80;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));width:min(462px,100vw - 24px);height:min(540px,100dvh - 110px);border:1px solid #cbd7eb;border-radius:18px;background:white;overflow:hidden;box-shadow:0 12px 52px #12224633}
-#faq-dialog>button{align-self:flex-end;padding:8px 16px;font-size:14px;background:white;color:#294682;border:0;cursor:pointer}
-#faq-dialog>div{flex:1;min-height:0}
 #questions{margin-top:20px}
 .searchbar{margin-bottom:14px}
 #query{width:100%;padding:10px 16px;font-size:16px;line-height:1.5;background:var(--soft);border:1px solid var(--rule);border-radius:8px}
