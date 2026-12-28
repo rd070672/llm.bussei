@@ -31,7 +31,7 @@ if(input){
    if(!box){
      opening=true
      try{
-       const mod=await import(en?'/llm/assistant/en-widget.js?v=6':'/llm/assistant/widget.js?v=16')
+       const mod=await import(en?'/llm/assistant/en-widget.js?v=6':'/llm/assistant/widget.js?v=17')
        box=node('section','')
        box.id='faq-dialog'
        box.setAttribute('role','dialog')
@@ -265,7 +265,7 @@ async function setup(){
  if(location.hash==='#query')find()
 }
 async function openChat(){
- const module=await import(en?'/llm/assistant/en-widget.js?v=6':'/llm/assistant/widget.js?v=16')
+ const module=await import(en?'/llm/assistant/en-widget.js?v=6':'/llm/assistant/widget.js?v=17')
  module.mount()
  const shadow=chat.querySelector('#bussei-chat').shadowRoot
  const scope=shadow.querySelector('#scope')
