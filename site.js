@@ -39,7 +39,7 @@ function expand(open){
 async function setup(){
  more.onclick=()=>expand(panel.hidden)
  panel.onkeydown=e=>{if(e.key==='Escape'){expand(false);more.focus()}}
- const response=await fetch(home+'faq.json?v=10')
+ const response=await fetch(home+'faq.json?v=11')
  if(!response.ok)throw Error('faq')
  const {labels,rows,datasets,categories:groups}=await response.json()
  const guide=(q,text,path)=>({q,kind:'common',answers:[{tool:'all',text,href:'https://bussei.jp/'+(en?'en/':'')+path,aliases:['Bussei LLM']}]})
@@ -212,7 +212,7 @@ async function setup(){
  if(location.hash==='#query')find()
 }
 async function openChat(){
- const module=await import(en?'/llm/assistant/en-widget.js?v=6':'/llm/assistant/widget.js?v=18')
+ const module=await import(en?'/llm/assistant/en-widget.js?v=6':'/llm/assistant/widget.js?v=19')
  module.mount()
  const shadow=chat.querySelector('#bussei-chat').shadowRoot
  const scope=shadow.querySelector('#scope')
