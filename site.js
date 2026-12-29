@@ -427,7 +427,7 @@ function addExamples(shadow,scope,field){
  update()
 }
 async function openChat(){
- const module=await import(en?'/llm/assistant/en-widget.js?v=6':'/llm/assistant/widget.js?v=19')
+ const module=await import(en?'/llm/assistant/en-widget.js?v=6':'/llm/assistant/widget.js?v=20')
  module.mount()
  const shadow=chat.querySelector('#bussei-chat').shadowRoot
  const scope=shadow.querySelector('#scope')
