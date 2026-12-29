@@ -390,6 +390,42 @@ function setupTopicPicker(shadow,scope){
  })
 }
 
+function addExamples(shadow,scope,field){
+ const form=field.closest('form')
+ const examples=node('div','','question-examples')
+ const fromPage=new URLSearchParams(location.search).has('from')
+ const update=()=>{
+  examples.hidden=!!field.value||!!(scope.value&&scope.value!=='all')||(!scope.value&&fromPage)
+ }
+ const questions=[
+  t('実験結果と計算値が合いません。どこから見直せばよいですか？','How do I compare answers across tools?'),
+  t('文献にある計算を再現するには、何を記録すればよいですか？','Which tools support automatic input?')
+ ]
+ examples.setAttribute('role','group')
+ examples.setAttribute('aria-label',t('質問例','Example questions'))
+ for(const q of questions){
+  const button=node('button',q)
+  button.type='button'
+  button.onclick=()=>{
+   if(field.value)return
+   field.value=q
+   field.dispatchEvent(new Event('input',{bubbles:true}))
+   field.focus()
+  }
+  examples.append(button)
+ }
+ shadow.append(node('style',`
+  .question-examples{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 14px}
+  .question-examples[hidden],.thread .log:not(:empty)~.composer .question-examples{display:none}
+  .question-examples button{max-width:100%;height:auto;white-space:normal;text-align:start;padding:8px 12px;font-size:14px;line-height:1.55;color:inherit;background:transparent;border:1px solid #99855788;border-radius:12px}
+  .question-examples button:is(:hover,:focus-visible){background:#bd9b4522;border-color:currentColor}
+  @media(max-width:600px){.question-examples{padding:0 12px 12px}}
+ `))
+ form.after(examples)
+ field.addEventListener('input',update)
+ scope.addEventListener('change',update)
+ update()
+}
 async function openChat(){
  const module=await import(en?'/llm/assistant/en-widget.js?v=6':'/llm/assistant/widget.js?v=19')
  module.mount()
@@ -399,6 +435,7 @@ async function openChat(){
  const dock=$('.page-scroll')
  const field=shadow.querySelector('form textarea')
  if(field){
+  addExamples(shadow,scope,field)
   const avoidOverlap=()=>{
    const box=chat.getBoundingClientRect(),area=dock.getBoundingClientRect()
    const edge=innerHeight-parseFloat(getComputedStyle(dock).bottom)

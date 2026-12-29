@@ -416,8 +416,8 @@ body:has(.VPNavScreen, .VPLocalSearchBox, dialog[open], #menu[aria-expanded=true
   .series-entrance .VPHome {margin-bottom:56px}
 }
 
-@media(max-width:767px){
-  .series-entrance .VPHome .VPHero.VPHomeHero {
+@media(width < 768px){
+  body .series-entrance:not(.faq-page) .VPHome .VPHero.VPHomeHero {
     --cover:url("/llm-small.webp");
     min-height:clamp(280px,40svh,360px);
     padding-block:calc(var(--vp-nav-height) + var(--vp-layout-top-height) + 24px) 32px;
