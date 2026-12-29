@@ -211,11 +211,191 @@ async function setup(){
  select(topic)
  if(location.hash==='#query')find()
 }
+// Show simulations first, retaining the topic IDs used by the chat and FAQ.
+function groupTopics(scope){
+ const fields=[
+  ['材料シミュレーション','Materials simulations','crystal-ai dft md particles monte-carlo nano micromagnetics phase-field fem fdtd plasma electromagnetics'],
+  ['磁性・電磁気','Magnetism and electromagnetism','magnetic-units fmr mae magnetostriction demag domain-wall skin-depth'],
+  ['X線分光・光電子分光','X-ray and photoelectron spectroscopy','xray xafs feff xps clebsch-gordan'],
+  ['結晶構造・回折','Crystal structure and diffraction','crystal brillouin pole-figure xrd tem'],
+  ['構造モデリング・データ解析','Structural modeling and data analysis','local-structure sqs rietveld trajectory neb'],
+  ['薄膜・界面','Thin films and interfaces','interface film-stress mean-free-path'],
+  ['元素・組成・熱力学','Elements, composition and thermodynamics','elements composition mixing kinetics ellingham']
+ ]
+ const current=scope.value
+ const tools=new Map(Array.from(scope.options,o=>[o.value,o]))
+ for(const [ja,eng,ids] of fields){
+  const group=document.createElement('optgroup')
+  group.label=t(ja,eng)
+  for(const id of ids.split(' '))if(tools.has(id))group.append(tools.get(id))
+  if(group.childElementCount)scope.append(group)
+ }
+ scope.value=current
+}
+
+function setupTopicPicker(shadow,scope){
+ groupTopics(scope)
+ // Keep the grouped platform selector as a fallback on older browsers.
+ const picker=scope.closest('.picker')
+ if(!picker||!('showPopover' in HTMLElement.prototype)){
+  for(const field of scope.querySelectorAll('optgroup'))field.label='Tools / '+field.label
+  return
+ }
+ const label=shadow.querySelector('label[for="scope"]')
+ const caption=picker.querySelector('span')
+ const trigger=node('button','','topic-trigger'),menu=node('div','','topic-menu')
+ trigger.type='button'
+ label.id='topic-label'
+ label.htmlFor=trigger.id='topic-trigger'
+ caption.id='topic-caption'
+ caption.removeAttribute('aria-hidden')
+ trigger.setAttribute('aria-labelledby',label.id+' '+caption.id)
+ trigger.setAttribute('aria-expanded','false')
+ menu.id='topic-menu'
+ menu.popover='auto'
+ menu.setAttribute('role','group')
+ menu.setAttribute('aria-labelledby',label.id)
+ trigger.popoverTargetElement=menu
+ trigger.setAttribute('aria-controls',menu.id)
+ trigger.append(caption)
+ scope.hidden=true
+ picker.prepend(trigger)
+ picker.after(menu)
+ shadow.append(node('style',`
+  .topic-trigger{display:block;width:100%;text-align:left;border:none;background:transparent;color:inherit;padding:0}
+  .picker:has(.topic-trigger[aria-expanded=true])::after{transform:rotate(225deg);top:calc(50% - 2px)}
+  .topic-menu{position:fixed;inset:auto;margin:0;padding:6px;background:var(--paper);color:inherit;font-size:15px;line-height:1.5;
+    border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px #09172f26;overflow:auto;overscroll-behavior:contain}
+  .topic-menu :is(button,summary){display:flex;align-items:center;gap:10px;min-height:44px;width:100%;border:none;
+    padding:8px 12px;border-radius:7px;color:inherit;text-align:left;overflow-wrap:anywhere;font-weight:500}
+  .topic-menu summary{font-size:15px;font-weight:600;background:var(--soft);list-style:none}
+  .topic-menu summary::-webkit-details-marker{display:none}
+  .topic-menu summary::before{content:'';width:7px;height:7px;flex:none;border:solid var(--tone);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+  .topic-menu details[open]>summary::before{transform:rotate(45deg)}
+  .topic-menu small{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .topic-menu details{margin:4px 0 0;border:0;padding:0}
+  .topic-menu>button{padding-left:31px;font-weight:600}
+  .topic-menu details>div{margin:4px 0 4px 16px;border-left:2px solid var(--line);padding-left:6px}
+  .topic-menu details button{padding-left:20px}
+  .topic-menu :is(button,summary):hover,.topic-menu [aria-pressed=true]{background:var(--soft);color:var(--tone)}
+  .topic-menu [aria-pressed=true]::after{content:'✓';margin-left:auto;font-weight:bold}
+  .topic-menu :focus-visible{outline-offset:-2px}
+ `))
+ const buttons=new Map()
+ function addOption(parent,option){
+  const btn=node('button',option.text)
+  btn.type='button'
+  btn.dataset.topic=option.value
+  buttons.set(option,btn)
+  btn.onclick=()=>{
+   menu.hidePopover()
+   trigger.focus({preventScroll:true})
+   if(scope.value===option.value)return
+   scope.value=option.value
+   scope.dispatchEvent(new Event('change',{bubbles:true}))
+  }
+  parent.append(btn)
+ }
+ function addGroup(parent,title,count){
+  const group=node('details',''),summary=node('summary',title),items=node('div','')
+  if(count)summary.append(node('small',String(count)))
+  group.append(summary,items)
+  parent.append(group)
+  group.addEventListener('toggle',()=>{
+   if(group.open&&menu.matches(':popover-open')&&shadow.activeElement===summary){
+    const first=items.querySelector('summary,button')
+    const delta=first.getBoundingClientRect().bottom-menu.getBoundingClientRect().bottom
+    if(delta>0)menu.scrollTop+=delta+6
+   }
+  })
+  return items
+ }
+ for(const option of scope.querySelectorAll(':scope > option'))addOption(menu,option)
+ const fields=scope.querySelectorAll('optgroup')
+ if(fields.length){
+  const tools=addGroup(menu,'Tools')
+  for(const field of fields){
+   const items=addGroup(tools,field.label,field.childElementCount)
+   for(const option of field.children)addOption(items,option)
+  }
+ }
+ const hasContext=new URLSearchParams(location.search).has('from')
+ const sync=()=>{
+  trigger.disabled=scope.disabled
+  if(scope.disabled&&menu.matches(':popover-open'))menu.hidePopover()
+  const selected=scope.selectedOptions[0]
+  if(selected&&caption.textContent!==selected.text)caption.textContent=selected.text
+  for(const [option,btn] of buttons){
+   btn.hidden=option.hidden||(!option.value&&scope.value==='all'&&!hasContext)
+   btn.setAttribute('aria-pressed',String(option.selected))
+   if(btn.textContent!==option.text)btn.textContent=option.text
+  }
+ }
+ scope.addEventListener('change',sync)
+ new MutationObserver(sync).observe(scope,{attributes:true,attributeFilter:['disabled','hidden'],childList:true,subtree:true,characterData:true})
+ sync()
+ const position=()=>{
+  const r=trigger.getBoundingClientRect(),above=r.top-14,below=innerHeight-r.bottom-14
+  if(r.bottom<=0||r.top>=innerHeight){menu.hidePopover();return}
+  const up=below<380&&above>below
+  Object.assign(menu.style,{width:r.width+'px',left:r.left+'px',maxHeight:Math.min(500,up?above:below)+'px',
+   top:up?'auto':r.bottom+6+'px',bottom:up?innerHeight-r.top+6+'px':'auto'})
+ }
+ menu.addEventListener('beforetoggle',e=>{
+  const open=e.newState==='open'
+  trigger.setAttribute('aria-expanded',String(open))
+  if(open){
+   sync()
+   const current=buttons.get(scope.selectedOptions[0])
+   const field=current?.closest('details')
+   for(const group of menu.querySelectorAll('details'))group.open=!!current&&group.contains(current)
+   position()
+   addEventListener('resize',position)
+   addEventListener('scroll',position)
+   requestAnimationFrame(()=>{
+    if(!menu.matches(':popover-open'))return
+    menu.scrollTop=0
+    current?.focus({preventScroll:true})
+    if(field&&current.getBoundingClientRect().bottom>menu.getBoundingClientRect().bottom-8){
+     // Leave room for the heading and the rows around the current topic.
+     const top=menu.getBoundingClientRect().top
+     menu.scrollTop=Math.max(field.getBoundingClientRect().top-top-8,
+       current.getBoundingClientRect().bottom-top-menu.clientHeight+16)
+    }
+   })
+  }else{
+   removeEventListener('resize',position)
+   removeEventListener('scroll',position)
+  }
+ })
+ // The chat panel also handles Escape. Close the picker first.
+ shadow.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||!menu.matches(':popover-open'))return
+  e.stopPropagation()
+  e.preventDefault()
+  menu.hidePopover()
+  trigger.focus({preventScroll:true})
+ },true)
+ menu.addEventListener('focusout',e=>{
+  if(e.relatedTarget&&!menu.contains(e.relatedTarget)&&e.relatedTarget!==trigger)menu.hidePopover()
+ })
+ menu.addEventListener('keydown',e=>{
+  if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return
+  e.preventDefault()
+  const rows=[...menu.querySelectorAll('button:not([hidden]),summary')]
+   .filter(row=>!row.closest('details:not([open]) > div'))
+  const i=rows.indexOf(shadow.activeElement)
+  const next=e.key==='Home'?0:e.key==='End'?rows.length-1:i+(e.key==='ArrowDown'?1:-1)
+  rows[(next+rows.length)%rows.length].focus()
+ })
+}
+
 async function openChat(){
  const module=await import(en?'/llm/assistant/en-widget.js?v=6':'/llm/assistant/widget.js?v=19')
  module.mount()
  const shadow=chat.querySelector('#bussei-chat').shadowRoot
  const scope=shadow.querySelector('#scope')
+ setupTopicPicker(shadow,scope)
  const dock=$('.page-scroll')
  const field=shadow.querySelector('form textarea')
  if(field){
