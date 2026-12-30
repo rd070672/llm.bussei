@@ -28,20 +28,20 @@ button,input,select{color:inherit;font:inherit;border:0;background:none;padding:
 @media(min-width:768px) and (max-width:839px){
  .local-title{font-size:14px}
 }
-.ask-link{font-weight:600;font-size:14px;padding:10px 12px;white-space:nowrap}
+.ask-link,.chat-link{font-weight:600;font-size:14px;padding:10px 12px;white-space:nowrap}
 @media(min-width:768px) and (max-width:1199px){
- #links,.ask-link{font-size:13px}
+ #links,.ask-link,.chat-link{font-size:13px}
 }
 @media(min-width:768px) and (max-width:899px),(min-width:960px) and (max-width:1019px){
- #links,.ask-link{font-size:12px}
+ #links,.ask-link,.chat-link{font-size:12px}
 }
-.ask-link:hover{text-decoration:underline}
+.ask-link:hover,.chat-link:hover{text-decoration:underline}
 @media(max-width:960px){
  .local-nav #links a{padding-inline:6px}
- .ask-link{padding-inline:6px}
+ .ask-link,.chat-link{padding-inline:6px}
 }
 #links a{padding:0 12px;line-height:64px}
-#links a:hover,.ask-link:hover{color:color-mix(in srgb,var(--accent) 42%,white)}
+#links a:hover,.ask-link:hover,.chat-link:hover{color:color-mix(in srgb,var(--accent) 42%,white)}
 #menu{display:none}
 .heading .text{display:block}
 .series-entrance .VPHome .VPHero.VPHomeHero{--cover:url("/llm-attention.webp?v=4")}

@@ -409,11 +409,13 @@ async function openChat(){
   observer.observe(chat)
   addEventListener('scroll',avoidOverlap,{passive:true})
   addEventListener('resize',avoidOverlap)
-  $('.hero-actions a[href="#ask"]').onclick=event=>{
+  const focusChat=event=>{
    event.preventDefault()
    $('#ask').scrollIntoView({block:'center'})
    field.focus({preventScroll:true})
   }
+  document.querySelectorAll('.local-nav a[href="#ask"], .hero-actions a[href="#ask"]')
+   .forEach(anchor=>anchor.addEventListener('click',focusChat))
  }
  const origin=new URLSearchParams(location.search)
  const src=origin.get('from'),path=origin.get('path')
