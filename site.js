@@ -4,7 +4,7 @@ const t=(ja,eng)=>en?eng:ja
 const chat=$('[data-llm-main]'), input=$('#query'), more=$('#moreTools'), panel=$('#tools'), tabs=$('.tabs')
 const home=en?'/en/':'/'
 const faqPath=home+'faq/'
-const link=$('.ask-link')
+const faqLink=$('.faq-link')
 if(chat&&location.hash==='#faq')location.replace(faqPath+location.search+'#faq')
 const node=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[?。!]/g,'').trim()
@@ -18,19 +18,14 @@ function jump(down){
  scrollTo({top:down?document.documentElement.scrollHeight:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 }
 $('#up').onclick=()=>jump(false)
-const menu=$('#menu')
 const find=()=>{
- if(!input){location.assign(link.href+'#query');return}
+ if(!input){location.assign(faqLink.href+'#query');return}
  $('#faq').scrollIntoView()
  input.focus({preventScroll:true})
 }
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();find()}
 })
-const closeMenu=()=>menu.setAttribute('aria-expanded','false')
-menu.onclick=()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'))
-document.addEventListener('click',e=>{if(!menu.contains(e.target))closeMenu()})
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus()}})
 $('#down').onclick=()=>jump(true)
 function expand(open){
  panel.hidden=!open
@@ -156,7 +151,7 @@ async function setup(){
   else link.searchParams.set('topic',id)
   history.replaceState(null,'',link)
   $('#locale').search=link.search
-  $('.ask-link').search=topic==='all'?'':'?topic='+encodeURIComponent(id)
+  $('.chat-link').search=topic==='all'?'':'?topic='+encodeURIComponent(id)
   tabs.replaceChildren()
   for(const key of primary.includes(id)?primary:[...primary,id]){
    const title=key==='ai'?'AI':titles[key]||labels[key]
