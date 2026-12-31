@@ -7,7 +7,7 @@ export function writeSitemap(root, pages) {
   const dir = root instanceof URL ? root : pathToFileURL(resolve(root) + '/')
   const read = name => readFileSync(new URL(name, dir), 'utf8')
   const host = read('CNAME').trim()
-  if (!/^(?:jobs|statics|llm)\.bussei\.jp$/.test(host)) throw Error('Unexpected CNAME: ' + host)
+  if (!/^(?:jobs|statics|llm|features)\.bussei\.jp$/.test(host)) throw Error('Unexpected CNAME: ' + host)
   const origin = 'https://' + host
   const entries = []
   for (const file of new Set(pages)) {
